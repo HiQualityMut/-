@@ -922,6 +922,91 @@
             box-shadow: 0 0 20px var(--accent-glow);
         }
 
+        /* 下一板块入口（沿用本页青绿霓虹 + Orbitron 语言） */
+        .next-board {
+            text-align: center;
+            padding: 90px 40px 110px;
+            position: relative;
+            z-index: 10;
+            border-top: 1px solid rgba(0, 212, 170, 0.15);
+        }
+
+        .next-board .nb-k {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.35em;
+            color: var(--accent);
+            text-transform: uppercase;
+            text-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .next-board h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.6rem, 3.6vw, 2.6rem);
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.05em;
+            margin-top: 14px;
+        }
+
+        .next-board .nb-s {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 14px;
+            letter-spacing: 0.06em;
+        }
+
+        .next-board .nb-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 36px;
+            padding: 15px 42px;
+            border: 1.5px solid var(--accent);
+            border-radius: 4px;
+            background: rgba(0, 212, 170, 0.06);
+            color: var(--accent);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-decoration: none;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px var(--accent-glow);
+            transition: all 0.35s ease;
+        }
+
+        .next-board .nb-cta:hover {
+            background: var(--accent);
+            color: var(--void);
+            box-shadow: 0 0 28px var(--accent-glow-strong);
+            transform: translateY(-2px);
+        }
+
+        .next-board .nb-back {
+            margin-top: 28px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.14em;
+            color: var(--text-muted);
+        }
+
+        .next-board .nb-back a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.25s, text-shadow 0.25s;
+        }
+
+        .next-board .nb-back a:hover {
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        @media (max-width: 640px) {
+            .next-board { padding: 60px 20px 80px; }
+            .next-board .nb-cta { padding: 13px 30px; font-size: 0.78rem; }
+        }
+
         .works-grid {
             width: 100%;
             margin: 0 auto;
@@ -1475,7 +1560,6 @@
             <li><a href="#home">首页</a></li>
             <li><a href="#works">作品</a></li>
             <li><a href="#handdrawn">手绘</a></li>
-            <li><a href="#others">其他</a></li>
             <li><a href="index.html" class="back-home">← 返回主页</a></li>
         </ul>
     </nav>
@@ -1930,92 +2014,13 @@
     </section>
 
 
-    <!-- Other Works Section -->
-    <section class="works-section" id="others">
-        <div class="section-header reveal">
-            <h2>其他作品展示</h2>
-            <div class="section-line"></div>
-            <p style="color: var(--text-secondary);">Other Works</p>
-        </div>
-        <div class="works-grid">
-            <div class="work-card reveal">
-                <div class="work-number">01</div>
-                <div class="work-img">
-                    <img loading="lazy" src="./images/摄影 剧场/二维猫.jpg" alt="二维猫">
-                </div>
-                <div class="work-content">
-                    <span class="work-tag">Other Works</span>
-                    <h3>《二维猫》</h3>
-                    <p class="work-desc">1920×1080 landscape</p>
-                </div>
-            </div>
-            <div class="work-card reveal">
-                <div class="work-number">02</div>
-                <div class="work-img">
-                    <img loading="lazy" src="./images/摄影 剧场/人像1.jpg" alt="人像1">
-                </div>
-                <div class="work-content">
-                    <span class="work-tag">Other Works</span>
-                    <h3>《人像 1》</h3>
-                    <p class="work-desc">1920×1440 landscape</p>
-                </div>
-            </div>
-            <div class="work-card reveal">
-                <div class="work-number">03</div>
-                <div class="work-img">
-                    <img src="./images/摄影 剧场/人像2.jpg" alt="人像2" loading="lazy">
-                </div>
-                <div class="work-content">
-                    <span class="work-tag">Other Works</span>
-                    <h3>《人像 2》</h3>
-                    <p class="work-desc">3840×4096 portrait</p>
-                </div>
-            </div>
-            <div class="work-card reveal">
-                <div class="work-number">04</div>
-                <div class="work-img">
-                    <img loading="lazy" src="./images/摄影 剧场/健身房3Dmax渲染.jpg" alt="健身房3Dmax渲染">
-                </div>
-                <div class="work-content">
-                    <span class="work-tag">Other Works</span>
-                    <h3>《健身房 3Dmax 渲染》</h3>
-                    <p class="work-desc">2538×1080 ultra-wide</p>
-                </div>
-            </div>
-            <div class="work-card reveal">
-                <div class="work-number">05</div>
-                <div class="work-img">
-                    <img loading="lazy" src="./images/摄影 剧场/剧场1.jpg" alt="剧场1">
-                </div>
-                <div class="work-content">
-                    <span class="work-tag">Other Works</span>
-                    <h3>《剧场 1》</h3>
-                    <p class="work-desc">1440×1080 landscape</p>
-                </div>
-            </div>
-            <div class="work-card reveal">
-                <div class="work-number">06</div>
-                <div class="work-img">
-                    <img loading="lazy" src="./images/摄影 剧场/剧场2.jpg" alt="剧场2">
-                </div>
-                <div class="work-content">
-                    <span class="work-tag">Other Works</span>
-                    <h3>《剧场 2》</h3>
-                    <p class="work-desc">1080×1193 portrait</p>
-                </div>
-            </div>
-            <div class="work-card reveal">
-                <div class="work-number">07</div>
-                <div class="work-img">
-                    <img loading="lazy" src="./images/摄影 剧场/展览馆.jpg" alt="展览馆">
-                </div>
-                <div class="work-content">
-                    <span class="work-tag">Other Works</span>
-                    <h3>《展览馆》</h3>
-                    <p class="work-desc">1920×1080 landscape</p>
-                </div>
-            </div>
-        </div>
+    <!-- 下一展示板块 -->
+    <section class="next-board reveal">
+        <div class="nb-k">Next Gallery · 下一展示板块</div>
+        <h2>其他作品</h2>
+        <p class="nb-s">暗房显影式接触印相表 · 程序化线框三维 · 雕刻 / 白模 / 动画档案</p>
+        <a href="photo-stage-showcase.html" class="nb-cta">进入其他作品 →</a>
+        <p class="nb-back"><a href="index.html">← 返回作品集首页</a> ｜ <a href="lora-matrix-showcase.html">上一板块：控制类 LoRA</a></p>
     </section>
 
     <script>

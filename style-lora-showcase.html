@@ -310,6 +310,40 @@ main{position:relative;z-index:2;width:100%;margin:0;padding:0 clamp(20px,3.4vw,
   .split.portrait.has-active .split-side:not(.active){width:100%;height:auto;aspect-ratio:736/1308}
 }
 
+/* ---- 手办 → 真人：0.8:1 竖向对比框（三组横向一排，每组内左原版右生成）---- */
+.fig-stack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,34px);
+  width:100%;align-items:start}
+.fig-cell{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-width:0}
+.fig-cell .tri-head{margin:0;font-size:10.5px;letter-spacing:.16em;gap:9px}
+/* 对比框占满列宽，高度由宽高比推导：两张 0.8:1 竖图并排 ≈ 1.6:1 */
+.split.fig{width:100%;height:auto;aspect-ratio:160/100;margin-bottom:0;
+  justify-content:center;align-items:stretch}
+.split.fig .split-side img{object-fit:contain;object-position:center center;background:transparent}
+.split.fig .split-side img,
+.split.fig .split-side:hover img{transform:none}   /* 整幅完整可见，不做 Ken Burns 推近 */
+.split.fig .bar{height:0}
+@media (hover:hover){
+  .split.fig:hover .split-side{flex-basis:24%}
+  .split.fig .split-side:hover{flex-basis:76%}
+}
+.split.fig .split-side.active{flex-basis:76%}
+.split.fig.has-active .split-side:not(.active){flex-basis:24%}
+/* 中屏：两列一排 */
+@media (max-width:1080px){
+  .fig-stack{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px}
+}
+/* 窄屏：单列，对比框内部改为上下堆叠 */
+@media (max-width:760px){
+  .fig-stack{grid-template-columns:1fr;max-width:520px}
+  .split.fig{height:auto;aspect-ratio:auto;width:100%;flex-direction:column;align-items:center;gap:16px}
+  .split.fig .split-side,
+  .split.fig:hover .split-side,
+  .split.fig .split-side:hover,
+  .split.fig .split-side.active,
+  .split.fig.has-active .split-side:not(.active){width:100%;height:auto;aspect-ratio:1024/1280}
+}
+.fig-note{width:100%}
+
 /* HUD 标签 */
 .split-lbl{position:absolute;left:0;bottom:0;z-index:6;display:flex;align-items:center;gap:9px;
   padding:8px 15px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;font-weight:600;
@@ -451,31 +485,38 @@ main{position:relative;z-index:2;width:100%;margin:0;padding:0 clamp(20px,3.4vw,
 .triptych:hover .scanbar{opacity:.9;animation:scanY 2.1s linear infinite}
 @keyframes scanY{0%{top:0}100%{top:100%}}
 
-/* ---- 占位项目 ---- */
-.ph-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:clamp(250px,40vh,420px)}
-.ph-frame{position:relative;border-radius:4px;background:
-    radial-gradient(80% 60% at 50% 40%,rgba(46,230,214,.05),transparent 70%),var(--stage);
-  display:grid;place-items:center;text-align:center;padding:18px;overflow:hidden}
-.ph-frame .dash{position:absolute;inset:0;border-radius:4px;pointer-events:none}
-.ph-frame .dash::before{content:'';position:absolute;inset:0;border-radius:4px;padding:1.5px;
-  background:linear-gradient(120deg,var(--teal),transparent 40%,transparent 60%,var(--orange));
+/* ---- 风格化建筑 · 成果画廊（两行 × 每行四列）---- */
+.arch-grid{display:flex;flex-direction:column;gap:clamp(26px,4vh,42px)}
+.arch-rowhead{display:flex;justify-content:space-between;align-items:baseline;gap:14px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--dimmer);
+  text-transform:uppercase;margin-bottom:12px;border-bottom:1px dashed var(--line);padding-bottom:8px}
+.arch-rowhead b{color:var(--teal);font-weight:600;letter-spacing:.14em}
+.arch-rowhead .row-n{color:var(--orange)}
+.arch-cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,20px)}
+.arch-cell{perspective:1100px}
+.arch-cell figure{margin:0;position:relative;transform-style:preserve-3d}
+.arch-cell .imgbox{position:relative;overflow:hidden;border-radius:5px;background:var(--stage);
+  border:1px solid var(--line)}
+.arch-cell img{width:100%;display:block;aspect-ratio:1/1;object-fit:cover;
+  filter:saturate(.96);transition:filter .6s var(--ease, ease),transform 1.4s var(--ease, ease)}
+.arch-cell:hover img{filter:saturate(1.08);transform:scale(1.035)}
+.arch-cell .holo{position:absolute;inset:-1px;border-radius:6px;padding:1px;pointer-events:none;z-index:2;
+  background:linear-gradient(120deg,rgba(46,230,214,.7),transparent 32%,transparent 68%,rgba(255,138,60,.7));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;opacity:.5;animation:dashFlow 5s linear infinite}
-@keyframes dashFlow{to{filter:hue-rotate(360deg)}}
-.ph-frame .ph-t{font-family:var(--mono);font-size:13px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
-.ph-frame .ph-s{font-size:12px;color:var(--dimmer);margin-top:9px;letter-spacing:.06em}
-.ph-frame .noise{position:absolute;inset:0;opacity:.05;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
-  animation:grainShift .4s steps(2) infinite}
-.ph-frame .radar{position:absolute;width:150px;height:150px;border-radius:50%;pointer-events:none;opacity:.34;
-  border:1px solid rgba(46,230,214,.3)}
-.ph-frame .radar::before,.ph-frame .radar::after{content:'';position:absolute;inset:0;border-radius:50%;
-  border:1px solid rgba(46,230,214,.45);animation:ping 3.2s ease-out infinite}
-.ph-frame .radar::after{animation-delay:1.6s}
-@keyframes ping{0%{transform:scale(.25);opacity:.9}100%{transform:scale(1);opacity:0}}
-.ph-note{margin-top:16px;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--amber);
-  display:flex;align-items:center;gap:9px}
-.ph-note::before{content:'※';color:var(--orange)}
+  -webkit-mask-composite:xor;mask-composite:exclude;opacity:.35;transition:opacity .4s}
+.arch-cell:hover .holo{opacity:1;animation:holoSpin 3.4s linear infinite}
+.arch-cell .scanbar{position:absolute;left:0;right:0;height:2px;top:0;z-index:3;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,var(--teal),transparent);box-shadow:0 0 14px var(--teal)}
+.arch-cell:hover .scanbar{opacity:.9;animation:scanY 2.1s linear infinite}
+.arch-cell figcaption{margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--dimmer);
+  letter-spacing:.1em;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.arch-cell figcaption b{color:var(--ink);font-weight:600;letter-spacing:.14em}
+.arch-cell figcaption .models{color:var(--dim)}
+/* 模型档案卡（沿用 01 板块 tn-* 语言） */
+.arch-note{margin-top:clamp(20px,3vh,30px);border:1px solid var(--line);border-radius:5px;
+  background:rgba(10,13,18,.55);padding:clamp(16px,2.2vw,24px)}
+@media (max-width:1080px){ .arch-cells{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:620px){ .arch-cells{grid-template-columns:1fr} }
 
 /* ============================================================
    footer
@@ -488,6 +529,28 @@ footer .f-sub{margin-top:16px;font-size:14px;color:var(--dim);letter-spacing:.1e
 footer .f-copy{margin-top:34px;font-family:var(--mono);font-size:11px;color:var(--dimmer);letter-spacing:.2em}
 footer .f-beam{position:absolute;left:50%;top:0;width:1px;height:100%;
   background:linear-gradient(to bottom,var(--teal),transparent);opacity:.28;transform:translateX(-50%)}
+
+/* ============================================================
+   下一板块入口（沿用本页 teal/orange 电影语言）
+   ============================================================ */
+.next-board{position:relative;z-index:2;border-top:1px solid var(--line);
+  padding:clamp(56px,8vh,96px) clamp(20px,5vw,64px);text-align:center;
+  background:linear-gradient(to bottom,transparent,rgba(8,14,23,.6))}
+.next-board .nb-k{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--teal);text-transform:uppercase}
+.next-board .nb-t{font-family:var(--serif);font-size:clamp(28px,5vw,54px);font-weight:700;margin-top:14px;line-height:1.2}
+.next-board .nb-t em{font-style:normal;color:var(--orange);text-shadow:0 0 34px rgba(255,138,60,.5)}
+.next-board .nb-s{margin-top:14px;font-size:14px;color:var(--dim);letter-spacing:.08em}
+.next-board .nb-cta{display:inline-flex;align-items:center;gap:12px;margin-top:34px;
+  padding:15px 40px;border:1px solid var(--teal);border-radius:3px;color:var(--teal);
+  font-family:var(--mono);font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;
+  text-shadow:0 0 12px rgba(46,230,214,.5);transition:.3s;position:relative;overflow:hidden}
+.next-board .nb-cta::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(46,230,214,.2),transparent);transition:left .55s var(--ease)}
+.next-board .nb-cta:hover{background:var(--teal);color:#04120f;text-shadow:none;box-shadow:0 0 34px rgba(46,230,214,.55)}
+.next-board .nb-cta:hover::before{left:100%}
+.next-board .nb-back{margin-top:26px;font-family:var(--mono);font-size:11.5px;letter-spacing:.16em}
+.next-board .nb-back a{color:var(--dimmer);transition:color .25s}
+.next-board .nb-back a:hover{color:var(--orange)}
 
 /* ============================================================
    reveal
@@ -521,8 +584,6 @@ footer .f-beam{position:absolute;left:50%;top:0;width:1px;height:100%;
 }
 @media (max-width:760px){
   .split{height:clamp(340px,56vh,520px)}
-  .ph-pair{grid-template-columns:1fr;height:auto}
-  .ph-frame{height:210px}
   .proj-no{font-size:34px}
   .hero-stats{gap:22px}
 }
@@ -587,7 +648,7 @@ footer .f-beam{position:absolute;left:50%;top:0;width:1px;height:100%;
   </h1>
   <p class="hero-sub reveal" style="transition-delay:.2s"><span id="typewriter"></span><span class="caret"></span></p>
   <div class="hero-tags reveal" style="transition-delay:.3s">
-    <span>动漫 → 真人</span><span>写实 → 像素</span><span>跨画风定向蒸馏</span><span>构图与姿态保持</span><span>电影级调色</span>
+    <span>动漫 → 真人</span><span>手办 → 真人</span><span>跨画风定向蒸馏</span><span>构图与姿态保持</span><span>电影级调色</span>
   </div>
   <div class="hero-stats reveal" style="transition-delay:.4s">
     <div class="hstat"><div class="n"><span class="cnt" data-to="3">0</span></div><div class="t">风格项目</div></div>
@@ -720,49 +781,218 @@ footer .f-beam{position:absolute;left:50%;top:0;width:1px;height:100%;
     </aside>
   </section>
 
-  <!-- ========== 02 写实 → 像素 ========== -->
+  <!-- ========== 02 手办 → 真人 ========== -->
   <section class="proj reveal">
     <div class="proj-head">
       <span class="proj-no">02</span>
-      <h2>写实<span class="arrow">→</span>像素</h2>
-      <span class="proj-en">Photoreal to Pixel Art</span>
+      <h2>手办<span class="arrow">→</span>真人</h2>
+      <span class="proj-en">Figure to Photoreal</span>
     </div>
-    <p class="proj-desc">将写实照片转换为像素风格：量化色阶、规整像素网格，同时保留主体轮廓与明暗关系。成果图待补充。</p>
+    <p class="proj-desc">把桌面上的手办变成站在同一场景里的真人：服装、道具、亚克力底座与背景陈设逐组保留，仅替换材质与肤质语言。三组对照均为同一触发词下的真实生成结果，左栏原版、右栏 LoRA 生成，悬停（或点按）任一侧扩展为主视图。</p>
     <div class="proj-meta">
-      <span>对比形式：<b>分屏扩展</b></span>
-      <span class="warn">素材状态：<b>待补充</b></span>
+      <span>对比形式：<b>分屏扩展 · 左原版右生成</b></span>
+      <span>素材状态：<b>真实成果</b></span>
+      <span>画幅：<b>1024×1280 · 0.8:1</b></span>
     </div>
-    <div class="ph-pair frame">
-      <div class="ph-frame"><span class="dash"></span><span class="noise"></span><span class="radar"></span>
-        <div><div class="ph-t">原图 · 写实</div><div class="ph-s">成果图待补充</div></div></div>
-      <div class="ph-frame"><span class="dash"></span><span class="noise"></span><span class="radar"></span>
-        <div><div class="ph-t">结果 · 像素</div><div class="ph-s">成果图待补充</div></div></div>
+
+    <div class="fig-stack">
+      <div class="fig-cell">
+        <div class="tri-head"><b>对照一 · 羽球少女</b><span>黑 T 白裙 · 球拍 · 包装盒场景</span></div>
+        <div class="split fig frame">
+          <div class="split-side" data-side="src" style="--img:url('./images/lora-style/style-fig-1-src.jpg')">
+            <div class="imgwrap"><img loading="lazy" src="./images/lora-style/style-fig-1-src.jpg" alt="原版：桌面手办，黑T白裙持羽毛球拍的少女"></div>
+            <span class="rgb"></span><span class="isln"></span><span class="sweep"></span>
+            <span class="bar t"></span><span class="bar b"></span>
+            <span class="tc">SRC · F-01</span>
+            <span class="split-lbl src"><span class="sq"></span>原版 · 手办</span>
+          </div>
+          <div class="split-side" data-side="out" style="--img:url('./images/lora-style/style-fig-1-out.jpg')">
+            <div class="imgwrap"><img loading="lazy" src="./images/lora-style/style-fig-1-out.jpg" alt="LoRA 生成：同构图真人化的羽球少女"></div>
+            <span class="rgb"></span><span class="isln"></span><span class="sweep"></span>
+            <span class="bar t"></span><span class="bar b"></span>
+            <span class="tc">OUT · F-01</span>
+            <span class="split-lbl out"><span class="sq"></span>LoRA 生成</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fig-cell">
+        <div class="tri-head"><b>对照二 · 球衣少女</b><span>红色篮球服 · 持球姿态 · 桌面场景</span></div>
+        <div class="split fig frame">
+          <div class="split-side" data-side="src" style="--img:url('./images/lora-style/style-fig-2-src.jpg')">
+            <div class="imgwrap"><img loading="lazy" src="./images/lora-style/style-fig-2-src.jpg" alt="原版：桌面手办，红色篮球服持球少女"></div>
+            <span class="rgb"></span><span class="isln"></span><span class="sweep"></span>
+            <span class="bar t"></span><span class="bar b"></span>
+            <span class="tc">SRC · F-02</span>
+            <span class="split-lbl src"><span class="sq"></span>原版 · 手办</span>
+          </div>
+          <div class="split-side" data-side="out" style="--img:url('./images/lora-style/style-fig-2-out.jpg')">
+            <div class="imgwrap"><img loading="lazy" src="./images/lora-style/style-fig-2-out.jpg" alt="LoRA 生成：同构图真人化的球衣少女"></div>
+            <span class="rgb"></span><span class="isln"></span><span class="sweep"></span>
+            <span class="bar t"></span><span class="bar b"></span>
+            <span class="tc">OUT · F-02</span>
+            <span class="split-lbl out"><span class="sq"></span>LoRA 生成</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fig-cell">
+        <div class="tri-head"><b>对照三 · 窗边书架</b><span>黑 T 百褶裙 · 木质窗光 · 书籍陈设</span></div>
+        <div class="split fig frame">
+          <div class="split-side" data-side="src" style="--img:url('./images/lora-style/style-fig-3-src.jpg')">
+            <div class="imgwrap"><img loading="lazy" src="./images/lora-style/style-fig-3-src.jpg" alt="原版：书架旁的Q版手办，黑T百褶裙女孩"></div>
+            <span class="rgb"></span><span class="isln"></span><span class="sweep"></span>
+            <span class="bar t"></span><span class="bar b"></span>
+            <span class="tc">SRC · F-03</span>
+            <span class="split-lbl src"><span class="sq"></span>原版 · 手办</span>
+          </div>
+          <div class="split-side" data-side="out" style="--img:url('./images/lora-style/style-fig-3-out.jpg')">
+            <div class="imgwrap"><img loading="lazy" src="./images/lora-style/style-fig-3-out.jpg" alt="LoRA 生成：同构图真人化的窗边少女"></div>
+            <span class="rgb"></span><span class="isln"></span><span class="sweep"></span>
+            <span class="bar t"></span><span class="bar b"></span>
+            <span class="tc">OUT · F-03</span>
+            <span class="split-lbl out"><span class="sq"></span>LoRA 生成</span>
+          </div>
+        </div>
+      </div>
     </div>
-    <p class="ph-note">预留展位：把前后图放入 images/lora-style/ 并按项目 01 结构登记即可接入</p>
+
+    <aside class="split-info fig-note">
+      <span class="si-k">Figure to Photoreal · 同场景对照</span>
+      <div class="si-t">同一件手办，两种材质世界</div>
+      <p class="si-d">左栏为手办原版渲染图，右栏为同触发词下的真人化生成：服装款式、手持道具、亚克力底座与背景陈设逐组对应，仅把 PVC 与树脂质感替换为真实皮肤、织物与光学景深。三组场景（桌面工作区、白色台面、木质书架）各自独立，构图不做裁切，整幅完整呈现。</p>
+      <ul class="si-legend">
+        <li><span class="sw src"></span>原版 · 手办渲染<em>SRC F-01 / F-02 / F-03</em></li>
+        <li><span class="sw out"></span>结果 · 真人质感<em>OUT F-01 / F-02 / F-03</em></li>
+      </ul>
+      <div class="si-meta">
+        <span>训练底模 Krea 2</span>
+        <span>训练 2850 步 · 77 epoch</span>
+        <span>触发词 HQM</span>
+        <span>1024×1280 · 0.8:1</span>
+      </div>
+    </aside>
   </section>
 
-  <!-- ========== 03 风格化场景 ========== -->
+  <!-- ========== 03 风格化场景 · 建筑 ========== -->
   <section class="proj reveal">
     <div class="proj-head">
       <span class="proj-no">03</span>
-      <h2>风格化场景</h2>
-      <span class="proj-en">Stylized Scene</span>
+      <h2>风格化场景<span class="arrow">·</span>建筑</h2>
+      <span class="proj-en">Stylized Architecture LoRA</span>
     </div>
-    <p class="proj-desc">面向整幅场景的风格化蒸馏（沙砾、烟气等氛围题材），统一色调与笔触语言。成果图待补充。</p>
+    <p class="proj-desc">一套有机石作语言的风格建筑 LoRA：波浪状承重墙、骨白色雕饰托臂、蓝金与青绿马赛克贴面，叠加伊斯兰式穹顶群与宣礼塔剪影。八张成品为同一次训练的两组采样，横向两行铺陈——同一风格语法在不同取景、光照与时段下的连续演绎。</p>
     <div class="proj-meta">
-      <span>对比形式：<b>分屏扩展</b></span>
-      <span class="warn">素材状态：<b>待补充</b></span>
+      <span>训练底模：<b>Flux2 Klein 4B</b></span>
+      <span>训练步数：<b>2850 步 · 142 epoch</b></span>
+      <span>触发词：<b>HQM</b></span>
+      <span>LoRA rank：<b>32</b></span>
+      <span>素材状态：<b>真实成果 · 8 张</b></span>
     </div>
-    <div class="ph-pair frame">
-      <div class="ph-frame"><span class="dash"></span><span class="noise"></span><span class="radar"></span>
-        <div><div class="ph-t">原图 · 场景</div><div class="ph-s">成果图待补充</div></div></div>
-      <div class="ph-frame"><span class="dash"></span><span class="noise"></span><span class="radar"></span>
-        <div><div class="ph-t">结果 · 风格化</div><div class="ph-s">成果图待补充</div></div></div>
+
+    <div class="arch-grid">
+      <div class="arch-row">
+        <div class="arch-rowhead"><b>第一行 · 采样组一</b><span class="row-n">SAMPLES · 000000000</span></div>
+        <div class="arch-cells">
+          <div class="arch-cell tilt">
+            <figure>
+              <div class="imgbox">
+                <span class="holo"></span><span class="scanbar"></span>
+                <img loading="lazy" src="./images/lora-style/style-arch3-a1.jpg" alt="仰视角：青蓝马赛克穹顶与双宣礼塔">
+              </div>
+              <figcaption><b>仰角 · 双塔</b><span class="models">1024×1024</span></figcaption>
+            </figure>
+          </div>
+          <div class="arch-cell tilt">
+            <figure>
+              <div class="imgbox">
+                <span class="holo"></span><span class="scanbar"></span>
+                <img loading="lazy" src="./images/lora-style/style-arch3-a2.jpg" alt="绿鳞穹顶与曲线阳台，暖调夕光">
+              </div>
+              <figcaption><b>绿穹 · 曲廊</b><span class="models">1024×1024</span></figcaption>
+            </figure>
+          </div>
+          <div class="arch-cell tilt">
+            <figure>
+              <div class="imgbox">
+                <span class="holo"></span><span class="scanbar"></span>
+                <img loading="lazy" src="./images/lora-style/style-arch3-a3.jpg" alt="有机石作檐口与蓝金马赛克墙面特写">
+              </div>
+              <figcaption><b>石作 · 蓝金</b><span class="models">1024×1024</span></figcaption>
+            </figure>
+          </div>
+          <div class="arch-cell tilt">
+            <figure>
+              <div class="imgbox">
+                <span class="holo"></span><span class="scanbar"></span>
+                <img loading="lazy" src="./images/lora-style/style-arch3-a4.jpg" alt="夜幕街角，青色穹顶与亮窗">
+              </div>
+              <figcaption><b>夜幕 · 街角</b><span class="models">1024×1024</span></figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-row">
+        <div class="arch-rowhead"><b>第二行 · 采样组二</b><span class="row-n">SAMPLES · 000003000</span></div>
+        <div class="arch-cells">
+          <div class="arch-cell tilt">
+            <figure>
+              <div class="imgbox">
+                <span class="holo"></span><span class="scanbar"></span>
+                <img loading="lazy" src="./images/lora-style/style-arch3-b1.jpg" alt="高迪式宫殿全景，黄昏正面光">
+              </div>
+              <figcaption><b>全景 · 黄昏</b><span class="models">1024×1024</span></figcaption>
+            </figure>
+          </div>
+          <div class="arch-cell tilt">
+            <figure>
+              <div class="imgbox">
+                <span class="holo"></span><span class="scanbar"></span>
+                <img loading="lazy" src="./images/lora-style/style-arch3-b2.jpg" alt="玻璃幕墙与双尖塔，暖色近景">
+              </div>
+              <figcaption><b>幕墙 · 双塔</b><span class="models">1024×1024</span></figcaption>
+            </figure>
+          </div>
+          <div class="arch-cell tilt">
+            <figure>
+              <div class="imgbox">
+                <span class="holo"></span><span class="scanbar"></span>
+                <img loading="lazy" src="./images/lora-style/style-arch3-b3.jpg" alt="石雕曲面外立面与蓝瓷拱窗">
+              </div>
+              <figcaption><b>立面 · 蓝瓷</b><span class="models">1024×1024</span></figcaption>
+            </figure>
+          </div>
+          <div class="arch-cell tilt">
+            <figure>
+              <div class="imgbox">
+                <span class="holo"></span><span class="scanbar"></span>
+                <img loading="lazy" src="./images/lora-style/style-arch3-b4.jpg" alt="暮色广场上的穹顶群全景">
+              </div>
+              <figcaption><b>广场 · 暮色</b><span class="models">1024×1024</span></figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
     </div>
-    <p class="ph-note">预留展位：把前后图放入 images/lora-style/ 并按项目 01 结构登记即可接入</p>
+
+    <div class="arch-note">
+      <span class="tn-k">模型档案 · 风格建筑 LoRA（本地实测）</span>
+      <p class="tn-params">训练底模: <b>flux2_klein_4b</b><span>训练步数: <b>2850</b></span><span>epoch: <b>142</b></span><span>触发词: <b>HQM</b></span><span>LoRA rank: <b>32</b></span></p>
+      <p class="tn-p">参数读取自同目录模型文件 建筑_000002850.safetensors 的内嵌元数据；八张成品为同一训练的两组采样输出，未做二次编辑。</p>
+    </div>
   </section>
 
 </main>
+
+<!-- 下一展示板块 -->
+<section class="next-board">
+  <div class="nb-k reveal">Next Gallery · 下一展示板块</div>
+  <div class="nb-t reveal">控制类 <em>LoRA</em></div>
+  <p class="nb-s reveal">角色一致性 · 定向蒸馏 —— 道士 / 黑 / 机械义体三组模型矩阵</p>
+  <a href="lora-matrix-showcase.html" class="nb-cta magnetic reveal">进入控制类 LoRA ▸</a>
+  <p class="nb-back reveal"><a href="index.html">← 返回作品集首页</a></p>
+</section>
 
 <footer>
   <span class="f-beam"></span>
@@ -816,7 +1046,7 @@ function revealAll(){
 }
 
 /* ---------- 打字机 ---------- */
-var twText='本页收录风格类 LoRA 的转换成果：动漫转真人、写实转像素等跨画风定向蒸馏。每个项目以前后对比为核心呈现——同一构图、同一姿态，只换风格。';
+var twText='本页收录风格类 LoRA 的转换成果：动漫转真人、手办转真人等跨画风定向蒸馏。每个项目以前后对比为核心呈现——同一构图、同一姿态，只换风格。';
 function typeWriter(){
   var el=$('#typewriter'); if(!el) return;
   if(reduce){ el.textContent=twText; return; }

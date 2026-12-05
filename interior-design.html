@@ -146,6 +146,77 @@
             transition: var(--transition-fast);
         }
 
+        /* 下一板块入口（沿用本页 accent 橙色描边语言） */
+        .next-board {
+            text-align: center;
+            padding: 120px 48px 140px;
+            border-top: 1px solid var(--line);
+        }
+
+        .next-board-label {
+            font-size: 13px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 18px;
+        }
+
+        .next-board-title {
+            font-size: clamp(30px, 4.4vw, 52px);
+            font-weight: 700;
+            letter-spacing: 1px;
+            line-height: 1.25;
+            margin-bottom: 16px;
+        }
+
+        .next-board-title span { color: var(--accent); }
+
+        .next-board-sub {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-bottom: 42px;
+        }
+
+        .next-board-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px 46px;
+            border: 1px solid var(--accent);
+            border-radius: 999px;
+            color: var(--accent);
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .next-board-cta:hover {
+            background: var(--accent);
+            color: #0a0a0a;
+            box-shadow: 0 0 34px rgba(255, 107, 25, 0.4);
+        }
+
+        .next-board-foot {
+            margin-top: 54px;
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        .next-board-foot a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: var(--transition-fast);
+        }
+
+        .next-board-foot a:hover { color: var(--accent); }
+
+        @media (max-width: 768px) {
+            .next-board { padding: 80px 24px 96px; }
+            .next-board-cta { padding: 15px 32px; font-size: 14px; }
+        }
+
         /* Hero */
         .hero {
             min-height: 60vh;
@@ -706,6 +777,18 @@
             </div>
         </div>
 
+    </section>
+
+    <!-- 下一展示板块 -->
+    <section class="next-board reveal">
+        <div class="next-board-label">Next Gallery</div>
+        <h2 class="next-board-title">下一站 · <span>AIGC 影视游戏视觉</span></h2>
+        <p class="next-board-sub">从室内精装空间，走向数字艺术与影视化创作</p>
+        <a href="parallax-portfolio.html" class="next-board-cta">
+            进入 AIGC 展示
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+        <p class="next-board-foot"><a href="index.html">← 返回作品集首页</a></p>
     </section>
 
     <script>

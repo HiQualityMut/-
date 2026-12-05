@@ -211,6 +211,20 @@ footer{position:relative;z-index:2;padding:clamp(52px,7vw,88px) clamp(18px,6vw,9
 .foot-links a:hover{color:var(--cy);text-shadow:0 0 12px var(--cy)}
 .foot-copy{color:var(--faint);font-family:var(--mono);font-size:11px;letter-spacing:.08em}
 
+/* 下一板块入口（沿用本页青-品红霓虹语言） */
+.next-board{margin-bottom:38px;padding-top:6px}
+.nb-k{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--cy);text-transform:uppercase;text-shadow:0 0 12px var(--cy)}
+.nb-t{font-size:clamp(22px,4vw,40px);font-weight:900;letter-spacing:.02em;margin:12px 0 10px}
+.nb-t .hl{background:linear-gradient(92deg,var(--cy),var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nb-s{color:var(--dim);font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;margin-bottom:28px}
+.nb-cta{display:inline-flex;align-items:center;gap:12px;padding:14px 38px;border:1px solid var(--mg);color:var(--mg);
+  border-radius:3px;font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+  text-shadow:0 0 10px rgba(255,43,214,.5);transition:.28s}
+.nb-cta:hover{background:var(--mg);color:#0a0118;text-shadow:none;box-shadow:0 0 30px rgba(255,43,214,.6);transform:translateY(-1px)}
+.nb-back{margin-top:24px;font-family:var(--mono);font-size:11px;letter-spacing:.14em}
+.nb-back a{color:var(--faint);transition:color .25s,text-shadow .25s}
+.nb-back a:hover{color:var(--cy);text-shadow:0 0 12px var(--cy)}
+
 /* ============================================================
    SECTION: placeholder-vis — 程序化占位视觉
    ============================================================ */
@@ -308,7 +322,14 @@ footer{position:relative;z-index:2;padding:clamp(52px,7vw,88px) clamp(18px,6vw,9
   <div class="foot-links reveal">
     <a href="#models">模型矩阵</a>
   </div>
-  <p class="foot-copy reveal">© 2026 控制类lora LoRA GALLERY · 本页为占位示例，成果图待替换</p>
+  <div class="next-board reveal">
+    <div class="nb-k">Next Gallery · 下一展示板块</div>
+    <div class="nb-t">手绘 · <span class="hl">原画</span></div>
+    <p class="nb-s">// 概念设计 · 角色原画 · 场景手绘 · 摄影与舞台剧</p>
+    <a href="sketch-portfolio.html" class="nb-cta">进入原画作品集 ▸</a>
+    <p class="nb-back"><a href="index.html">← 返回作品集首页</a> ｜ <a href="style-lora-showcase.html">上一板块：风格化 LoRA</a></p>
+  </div>
+  <p class="foot-copy reveal">© 2026 控制类lora LoRA GALLERY · 道士 / 黑 / 机械义体</p>
 </footer>
 
 <script>

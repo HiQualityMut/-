@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>其他作品 — 暗房、线框与档案</title>
+<meta name="description" content="张珺涵 其他作品档案：数字雕刻与角色渲染、白模场景、室内表现、手绘动画、程序化线框三维。">
+<style>
+/* ============================================================
+   tokens — 暗房琥珀（档案）× 线框冷青（三维）
+   零外部字体依赖：全部使用系统字体栈，避免境内字体请求拖慢首屏
+   ============================================================ */
+:root{
+  --bg:#06050a;
+  --bg2:#0c0a12;
+  --stage:#100d17;
+  --paper:#f4efe6;
+  --ink:#efe9df;
+  --dim:#9a92a6;
+  --dimmer:#5e5870;
+  --line:rgba(255,190,120,.14);
+  --line-c:rgba(87,224,232,.16);
+  --amber:#ffb648;
+  --amber-d:rgba(255,182,72,.13);
+  --gold:#ffd98a;
+  --cyan:#57e0e8;
+  --cyan-d:rgba(87,224,232,.13);
+  --red:#ff5a5f;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,"Courier New",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --serif:Georgia,"Songti SC","SimSun","Times New Roman",serif;
+  --ease:cubic-bezier(.16,.84,.28,1);
+  /* 通栏：内容区 = 视口宽 − 两侧小边距（边距随屏宽在 28~84px 间伸缩）。
+     百分比在 calc 中相对父级全宽区块解析，四个区块共用此变量一次铺满。 */
+  --shell:calc(100% - clamp(28px,3.6vw,84px));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.78;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+::selection{background:var(--amber);color:#0a0703}
+
+/* 滚动条 */
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#07060b}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--amber),var(--cyan));border-radius:9px}
+
+/* ============================================================
+   全局特效层：颗粒 / 扫描线 / 暗角 / 显影扫光
+   ============================================================ */
+.fx{position:fixed;inset:0;pointer-events:none;z-index:60}
+.fx-grain{
+  opacity:.06;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grainShift .5s steps(3) infinite;
+}
+@keyframes grainShift{
+  0%{transform:translate(0,0)}33%{transform:translate(-3%,2%)}66%{transform:translate(2%,-3%)}100%{transform:translate(0,0)}
+}
+.fx-scan{
+  opacity:.26;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.32) 2px 4px);
+}
+.fx-vig{background:radial-gradient(122% 96% at 50% 44%,transparent 40%,rgba(0,0,0,.66) 100%)}
+.fx-sweep{
+  opacity:.42;height:24vh;animation:sweepDown 8.5s linear infinite;
+  background:linear-gradient(to bottom,transparent,rgba(255,182,72,.09),transparent);
+}
+@keyframes sweepDown{0%{transform:translateY(-28vh)}100%{transform:translateY(128vh)}}
+
+/* 背景氛围层 */
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-rays{
+  position:absolute;inset:-30%;filter:blur(30px);
+  background:
+    conic-gradient(from 210deg at 20% 16%,transparent 0deg,rgba(255,182,72,.10) 15deg,transparent 32deg),
+    conic-gradient(from 30deg at 84% 74%,transparent 0deg,rgba(87,224,232,.09) 17deg,transparent 36deg);
+  animation:rayDrift 28s ease-in-out infinite alternate;
+}
+@keyframes rayDrift{0%{transform:rotate(0deg) scale(1)}100%{transform:rotate(8deg) scale(1.13)}}
+.bg-orb{position:absolute;border-radius:50%;filter:blur(92px);opacity:.26}
+.bg-orb.a{width:44vw;height:44vw;left:-13vw;top:-9vw;background:radial-gradient(circle,rgba(255,182,72,.5),transparent 66%);animation:orbFloat 24s ease-in-out infinite alternate}
+.bg-orb.b{width:40vw;height:40vw;right:-11vw;top:44vh;background:radial-gradient(circle,rgba(87,224,232,.44),transparent 66%);animation:orbFloat 30s ease-in-out infinite alternate-reverse}
+@keyframes orbFloat{0%{transform:translate(0,0)}100%{transform:translate(6vw,-7vh)}}
+.bg-grid{
+  position:absolute;inset:0;opacity:.15;
+  background-image:linear-gradient(rgba(154,146,166,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(154,146,166,.13) 1px,transparent 1px);
+  background-size:68px 68px;
+  mask-image:radial-gradient(88% 68% at 50% 28%,#000,transparent);
+  -webkit-mask-image:radial-gradient(88% 68% at 50% 28%,#000,transparent);
+}
+#dust{position:fixed;inset:0;z-index:1;pointer-events:none}
+
+/* ============================================================
+   取景器光标（摄影主题）
+   ============================================================ */
+.vf{position:fixed;z-index:160;pointer-events:none;left:0;top:0;opacity:0;transition:opacity .3s}
+.vf.on{opacity:1}
+.vf-dot{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;
+  background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.vf-br{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;
+  transition:width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease),opacity .3s}
+.vf-br i{position:absolute;width:9px;height:9px;border:1px solid rgba(255,182,72,.75)}
+.vf-br i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+.vf-br i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.vf-br i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+.vf-br i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.vf.hot .vf-br{width:66px;height:66px;margin:-33px 0 0 -33px}
+.vf.hot .vf-br i{border-color:var(--cyan)}
+.vf.hot .vf-dot{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.vf-cross{position:absolute;width:1px;height:100vh;left:0;top:-50vh;background:linear-gradient(transparent,rgba(255,182,72,.16),transparent);opacity:.5}
+.vf-cross.h{width:100vw;height:1px;left:-50vw;top:0;background:linear-gradient(90deg,transparent,rgba(255,182,72,.16),transparent)}
+.vf.in-lb .vf-cross{opacity:0}   /* 灯箱内：隐藏贯穿准星，只留取景框与中心点 */
+
+/* ============================================================
+   暗房显影开机序列 · 文艺版
+   一张相纸在安全灯下由药水中缓缓显出影像，配一行诗；
+   无终端日志、无进度条，与 LoRA 两页的开机风格刻意区分
+   ============================================================ */
+#boot{position:fixed;inset:0;z-index:200;background:#070509;display:grid;place-items:center;
+  overflow:hidden;transition:opacity 1.15s ease,visibility 1.15s}
+#boot.gone{opacity:0;visibility:hidden}
+
+/* 暗房安全灯：顶部琥珀红氛围光，缓慢呼吸 */
+.boot-safelight{position:absolute;left:50%;top:-22vmax;transform:translateX(-50%);
+  width:58vmax;height:58vmax;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,122,64,.17),rgba(255,86,52,.05) 46%,transparent 70%);
+  animation:safePulse 3.4s ease-in-out infinite}
+@keyframes safePulse{0%,100%{opacity:.7}50%{opacity:1}}
+
+.boot-tray{position:relative;z-index:1;width:min(360px,76vw);text-align:center}
+
+/* 相纸：带卡纸留白的照片，微微倾斜如晾在绳上 */
+.boot-print{position:relative;margin:0;padding:13px 13px 48px;
+  background:#100c14;border:1px solid rgba(244,239,230,.13);
+  box-shadow:0 34px 90px rgba(0,0,0,.7),0 0 0 6px rgba(244,239,230,.022);
+  transform:rotate(-1.4deg)}
+/* 未显影态：近乎全黑、低对比、偏棕（银盐相纸浸入药水前的样子） */
+.boot-print img{width:100%;aspect-ratio:15/16;object-fit:cover;display:block;
+  opacity:.16;will-change:filter,opacity;
+  filter:brightness(.05) contrast(.16) sepia(1) saturate(2.4) hue-rotate(-16deg) blur(1.6px);
+  transition:filter 3.3s cubic-bezier(.32,.62,.24,1),opacity 2.6s ease}
+#boot.wet .boot-print img{opacity:1;
+  filter:brightness(1) contrast(1) sepia(0) saturate(1) hue-rotate(0) blur(0)}
+
+/* 药水涟漪：一道缓扫过相纸的暖光 */
+.boot-ripple{position:absolute;left:13px;right:13px;top:13px;bottom:48px;pointer-events:none;
+  mix-blend-mode:screen;transform:translateX(-105%);
+  background:linear-gradient(115deg,transparent 32%,rgba(255,196,120,.13) 50%,transparent 68%);
+  transition:transform 2.8s cubic-bezier(.4,.5,.2,1) .35s}
+#boot.wet .boot-ripple{transform:translateX(105%)}
+
+/* 卡纸下缘的说明字 */
+.boot-print-cap{position:absolute;left:0;right:0;bottom:17px;text-align:center;
+  font-family:var(--mono);font-size:9px;letter-spacing:.34em;color:var(--dimmer)}
+.boot-print-cap i{display:inline-block;width:5px;height:5px;border-radius:50%;
+  background:var(--amber);margin-right:9px;vertical-align:1px;
+  animation:capBlink 1.7s ease-in-out infinite}
+@keyframes capBlink{0%,100%{opacity:.28}50%{opacity:1;box-shadow:0 0 8px rgba(255,182,72,.75)}}
+
+/* 诗句：逐字从虚到实晕开 */
+.boot-verse{margin-top:36px}
+.boot-kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:.44em;color:var(--dimmer);
+  text-transform:uppercase;opacity:0;transition:opacity 1.3s ease}
+#boot.wet .boot-kicker{opacity:1;transition-delay:1.55s}
+.boot-poem{font-family:var(--serif);font-size:clamp(21px,4.4vw,30px);color:var(--paper);
+  letter-spacing:.3em;text-indent:.3em;margin-top:14px}
+.boot-poem .ch{display:inline-block;opacity:0;filter:blur(7px);
+  transition:opacity 1.1s ease,filter 1.1s ease}
+.boot-poem .ch.on{opacity:1;filter:blur(0)}
+.boot-sub2{font-family:var(--serif);font-style:italic;font-size:12.5px;letter-spacing:.24em;
+  color:var(--dim);opacity:0;transition:opacity 1.5s ease}
+#boot.wet .boot-sub2{opacity:1;transition-delay:2.35s}
+
+/* 矮屏收窄相纸 */
+@media (max-height:680px){
+  .boot-tray{width:min(250px,58vw)}
+  .boot-verse{margin-top:24px}
+}
+
+/* ============================================================
+   滚动进度 + 胶片计数器
+   ============================================================ */
+#prog{position:fixed;top:0;left:0;height:2px;width:0;z-index:82;
+  background:linear-gradient(90deg,var(--amber),var(--gold),var(--cyan));box-shadow:0 0 12px rgba(255,182,72,.7)}
+
+/* HUD 悬浮读数 */
+.hud{position:fixed;z-index:72;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+  color:var(--dimmer);pointer-events:none;text-transform:uppercase}
+.hud-tr{right:clamp(14px,2vw,26px);top:clamp(12px,2vh,22px);text-align:right}
+.hud-bl{left:clamp(14px,2vw,26px);bottom:clamp(12px,2vh,22px)}
+.hud-br{right:clamp(14px,2vw,26px);bottom:clamp(12px,2vh,22px);text-align:right}
+.hud b{color:var(--amber);font-weight:400}
+.hud .c{color:var(--cyan)}
+#frameNo{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--gold)}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{position:relative;z-index:2;min-height:100svh;display:flex;flex-direction:column;
+  justify-content:center;padding:clamp(90px,14vh,160px) 0 clamp(60px,9vh,100px);overflow:hidden}
+.hero-in{width:var(--shell);margin:0 auto;position:relative}
+.hero-k{font-family:var(--mono);font-size:11.5px;letter-spacing:.4em;color:var(--amber);
+  text-transform:uppercase;text-shadow:0 0 16px rgba(255,182,72,.45)}
+.hero-t{font-family:var(--serif);font-size:clamp(44px,10.5vw,142px);line-height:.96;font-weight:400;
+  letter-spacing:.01em;margin:16px 0 0;color:var(--paper)}
+.hero-t .l2{display:block;padding-left:clamp(0px,7vw,120px)}
+.hero-t em{font-style:italic;color:var(--amber);text-shadow:0 0 44px rgba(255,182,72,.4)}
+.hero-t .cy{color:var(--cyan);text-shadow:0 0 44px rgba(87,224,232,.4)}
+.hero-rule{height:1px;background:linear-gradient(90deg,var(--amber),transparent 62%);margin:30px 0 22px;max-width:640px}
+.hero-sub{font-family:var(--mono);font-size:clamp(12px,1.5vw,14.5px);letter-spacing:.13em;color:var(--dim);
+  min-height:1.8em}
+.hero-sub .cur{display:inline-block;width:8px;height:1.05em;background:var(--amber);
+  vertical-align:-.16em;margin-left:3px;animation:blink 1.05s steps(2) infinite}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.hero-stats{display:flex;flex-wrap:wrap;gap:clamp(22px,4vw,58px);margin-top:38px}
+.hs-n{font-family:var(--serif);font-size:clamp(28px,4.4vw,48px);line-height:1;color:var(--paper)}
+.hs-n span{color:var(--amber);font-size:.55em;vertical-align:.5em;margin-left:2px}
+.hs-l{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--dimmer);
+  text-transform:uppercase;margin-top:9px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:42px}
+.btn{position:relative;display:inline-flex;align-items:center;gap:11px;padding:14px 34px;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+  border:1px solid var(--amber);color:var(--amber);border-radius:2px;overflow:hidden;
+  transition:.32s var(--ease);isolation:isolate}
+/* 填充层用 z-index:0（非负值）：不依赖祖先层叠上下文，任何位置都能正确盖住按钮底色、又被文字压住 */
+.btn::before{content:'';position:absolute;inset:0;z-index:0;background:var(--amber);
+  transform:translateY(101%);transition:transform .38s var(--ease)}
+.btn span{position:relative;z-index:1}
+.btn:hover{color:#0a0703;text-shadow:none;box-shadow:0 0 34px rgba(255,182,72,.4)}
+.btn:hover::before{transform:translateY(0)}
+.btn.cy{border-color:var(--cyan);color:var(--cyan)}
+.btn.cy::before{background:var(--cyan)}
+.btn.cy:hover{color:#04100f;box-shadow:0 0 34px rgba(87,224,232,.4)}
+.btn.wt{border-color:rgba(244,239,230,.5);color:var(--paper)}
+.btn.wt::before{background:var(--paper)}
+.btn.wt:hover{color:#0a0703;box-shadow:0 0 34px rgba(244,239,230,.3)}
+
+/* hero 内不再放置角落读数，保持首屏留白 */
+
+/* 跑马灯 */
+.mq{position:relative;z-index:2;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  overflow:hidden;background:rgba(12,10,18,.5);padding:11px 0}
+.mq-track{display:flex;width:max-content;animation:mqRun 105s linear infinite}
+.mq-track > span{margin-right:48px;font-family:var(--mono);font-size:11px;letter-spacing:.28em;
+  color:var(--dimmer);text-transform:uppercase;white-space:nowrap}
+.mq-track > span b{color:var(--amber);font-weight:400}
+.mq-track > span i{color:var(--cyan);font-style:normal}
+@keyframes mqRun{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ============================================================
+   通用板块
+   ============================================================ */
+.sec{position:relative;z-index:2;padding:clamp(80px,12vh,140px) 0}
+.sec-in{width:var(--shell);margin:0 auto}
+.sec-k{font-family:var(--mono);font-size:11px;letter-spacing:.34em;color:var(--amber);text-transform:uppercase}
+.sec-k.cy{color:var(--cyan)}
+.sec-t{font-family:var(--serif);font-size:clamp(30px,5.6vw,62px);line-height:1.12;font-weight:400;
+  margin:12px 0 0;color:var(--paper);letter-spacing:.02em}
+.sec-t em{font-style:italic;color:var(--amber)}
+.sec-t .cy{color:var(--cyan)}
+.sec-d{color:var(--dim);font-size:14.5px;max-width:70ch;margin-top:16px;letter-spacing:.03em}
+.sec-head{margin-bottom:clamp(38px,6vh,64px)}
+
+/* 显影动画 */
+.reveal{opacity:0;transform:translateY(46px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.reveal-l{opacity:0;transform:translateX(-46px);transition:opacity .95s var(--ease),transform .95s var(--ease)}
+.reveal-l.in{opacity:1;transform:none}
+
+/* ============================================================
+   档案板块：筛选 + 接触印相表
+   ============================================================ */
+.filters{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:30px}
+.fbtn{padding:8px 19px;border:1px solid var(--line);border-radius:2px;font-family:var(--mono);
+  font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;transition:.3s var(--ease)}
+.fbtn:hover{border-color:var(--amber);color:var(--amber)}
+.fbtn.on{background:var(--amber-d);border-color:var(--amber);color:var(--amber);
+  box-shadow:0 0 20px rgba(255,182,72,.16)}
+
+/* 胶片导轨（接触印相表边框） */
+.sprocket{display:flex;gap:5px;padding:7px 0}
+.sprocket i{flex:1;height:9px;border-radius:1.5px;background:rgba(244,239,230,.09)}
+
+.sheet{border:1px solid var(--line);background:linear-gradient(180deg,rgba(16,13,23,.72),rgba(8,7,12,.72));
+  padding:0 clamp(12px,2vw,22px)}
+/* 瀑布流：保留每张图的原始画幅，不做统一裁切（避免裁掉竖图主体）。
+   高度参差的卡片更接近真实接触印相表的排布。 */
+.sheet-grid{columns:4;column-gap:clamp(14px,1.7vw,22px);padding:clamp(14px,2vw,22px) 0}
+.sheet-grid > *{break-inside:avoid;-webkit-column-break-inside:avoid;
+  margin-bottom:clamp(14px,1.7vw,22px)}
+
+.shot{position:relative;border:1px solid rgba(244,239,230,.07);background:#0a0810;
+  overflow:hidden;cursor:pointer;transition:border-color .4s,transform .5s var(--ease),box-shadow .5s}
+.shot.hide{display:none}
+.shot:hover{border-color:rgba(255,182,72,.5);transform:translateY(-4px);
+  box-shadow:0 22px 54px rgba(0,0,0,.6),0 0 0 1px rgba(255,182,72,.1)}
+.shot-img{position:relative;overflow:hidden;background:#0a0810}
+.shot-img img{width:100%;height:100%;object-fit:cover;
+  filter:saturate(.9) contrast(1.03) brightness(.94);
+  transition:filter .85s var(--ease),transform 1.5s var(--ease),opacity .5s}
+.shot:hover .shot-img img{filter:saturate(1.15) contrast(1.1) brightness(1.05);transform:scale(1.05)}
+/* 显影扫光 */
+.shot-img::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 38%,rgba(255,217,138,.16) 50%,transparent 62%);
+  transform:translateX(-110%);transition:transform .95s var(--ease)}
+.shot:hover .shot-img::after{transform:translateX(110%)}
+/* 帧号 */
+.shot-no{position:absolute;left:9px;top:8px;z-index:3;font-family:var(--mono);font-size:10px;
+  letter-spacing:.14em;color:var(--gold);background:rgba(6,5,10,.72);padding:2px 7px;border-radius:2px;
+  border:1px solid rgba(255,217,138,.22)}
+/* 取景角标 */
+.shot-vf{position:absolute;inset:11px;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s}
+.shot-vf i{position:absolute;width:15px;height:15px;border:1px solid rgba(255,182,72,.85)}
+.shot-vf i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+.shot-vf i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.shot-vf i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+.shot-vf i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.shot:hover .shot-vf{opacity:1}
+/* 画幅比标尺（由真实像素数据计算，非杜撰的曝光参数） */
+.shot-ev{position:absolute;right:9px;top:8px;z-index:3;font-family:var(--mono);font-size:9.5px;
+  letter-spacing:.1em;color:var(--cyan);background:rgba(6,5,10,.72);padding:2px 7px;border-radius:2px;
+  border:1px solid rgba(87,224,232,.22);opacity:0;transform:translateX(8px);transition:.4s var(--ease)}
+.shot:hover .shot-ev{opacity:1;transform:none}
+.shot-meta{padding:13px 14px 15px;border-top:1px solid rgba(244,239,230,.06)}
+.shot-t{font-family:var(--serif);font-size:16.5px;color:var(--paper);letter-spacing:.03em}
+.shot-spec{font-family:var(--mono);font-size:10px;letter-spacing:.11em;color:var(--dimmer);
+  margin-top:6px;text-transform:uppercase}
+.shot-cat{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;
+  color:var(--amber);text-transform:uppercase;margin-bottom:5px}
+.shot-note{font-size:12.5px;color:var(--dim);margin-top:8px;line-height:1.65;letter-spacing:.02em}
+
+/* 待补充帧（明确标注，不冒充作品） */
+.slot{position:relative;border:1px dashed rgba(255,182,72,.3);background:rgba(255,182,72,.028);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;
+  min-height:230px;padding:26px;text-align:center;transition:.4s var(--ease)}
+.slot:hover{border-color:rgba(255,182,72,.6);background:rgba(255,182,72,.06)}
+.slot-plus{font-family:var(--mono);font-size:30px;color:var(--amber);line-height:1;opacity:.72}
+.slot-t{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--amber);text-transform:uppercase}
+.slot-d{font-size:12px;color:var(--dimmer);line-height:1.6;max-width:24ch}
+
+/* ============================================================
+   三维板块
+   ============================================================ */
+#d3{background:linear-gradient(180deg,transparent,rgba(87,224,232,.028),transparent)}
+.d3-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(18px,2.4vw,30px)}
+
+.stage{position:relative;border:1px solid var(--line-c);background:
+  radial-gradient(88% 78% at 50% 46%,rgba(87,224,232,.055),transparent 72%),#07060c;
+  overflow:hidden;height:clamp(400px,64vh,660px)}
+#gl{display:block;width:100%;height:100%;touch-action:pan-y}
+.stage-hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;
+  font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--dimmer);
+  text-transform:uppercase;pointer-events:none;white-space:nowrap}
+/* 舞台四角 */
+.stage-corner{position:absolute;width:20px;height:20px;z-index:4;pointer-events:none}
+.stage-corner i{position:absolute;background:var(--cyan);opacity:.55}
+.stage-corner.tl{left:9px;top:9px}
+.stage-corner.tr{right:9px;top:9px}
+.stage-corner.bl{left:9px;bottom:9px}
+.stage-corner.br{right:9px;bottom:9px}
+.stage-corner.tl i:nth-child(1),.stage-corner.tr i:nth-child(1),
+.stage-corner.bl i:nth-child(1),.stage-corner.br i:nth-child(1){width:100%;height:1px;top:0}
+.stage-corner.tl i:nth-child(2),.stage-corner.tr i:nth-child(2),
+.stage-corner.bl i:nth-child(2),.stage-corner.br i:nth-child(2){width:1px;height:100%;left:0}
+.stage-corner.tr i:nth-child(2),.stage-corner.br i:nth-child(2){left:auto;right:0}
+.stage-corner.bl i:nth-child(1),.stage-corner.br i:nth-child(1){top:auto;bottom:0}
+
+/* 舞台 HUD */
+.gl-hud{position:absolute;z-index:5;font-family:var(--mono);font-size:10px;letter-spacing:.15em;
+  color:var(--dimmer);text-transform:uppercase;pointer-events:none;line-height:1.95}
+.gl-hud.tl{left:clamp(16px,2.4vw,30px);top:clamp(14px,2vh,24px)}
+.gl-hud.tr{right:clamp(16px,2.4vw,30px);top:clamp(14px,2vh,24px);text-align:right}
+.gl-hud b{color:var(--cyan);font-weight:400}
+.gl-hud .a{color:var(--amber)}
+
+/* 控制台 */
+.console{border:1px solid var(--line-c);background:rgba(10,9,15,.66);padding:clamp(16px,2.2vw,24px)}
+.cn-k{font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:var(--cyan);
+  text-transform:uppercase;margin-bottom:14px}
+.geo-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.gbtn{padding:9px 17px;border:1px solid var(--line-c);border-radius:2px;font-family:var(--mono);
+  font-size:11px;letter-spacing:.13em;color:var(--dim);transition:.3s var(--ease)}
+.gbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.gbtn.on{background:var(--cyan-d);border-color:var(--cyan);color:var(--cyan);
+  box-shadow:0 0 20px rgba(87,224,232,.16)}
+.cn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:16px;
+  border-top:1px solid rgba(87,224,232,.1)}
+.tgl{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border:1px solid var(--line-c);
+  border-radius:2px;font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;color:var(--dim);
+  text-transform:uppercase;transition:.3s var(--ease)}
+.tgl:hover{border-color:var(--cyan);color:var(--cyan)}
+.tgl.on{background:var(--cyan-d);border-color:var(--cyan);color:var(--cyan)}
+.tgl i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.4}
+.tgl.on i{opacity:1;box-shadow:0 0 8px currentColor}
+.zoomer{display:inline-flex;align-items:center;border:1px solid var(--line-c);border-radius:2px;overflow:hidden}
+.zoomer button{padding:8px 14px;font-family:var(--mono);font-size:13px;color:var(--dim);transition:.25s}
+.zoomer button:hover{background:var(--cyan-d);color:var(--cyan)}
+.zoomer span{padding:0 11px;font-family:var(--mono);font-size:10.5px;color:var(--cyan);
+  border-left:1px solid var(--line-c);border-right:1px solid var(--line-c);letter-spacing:.08em}
+
+/* 参数档案 */
+.spec-list{margin-top:18px;display:flex;flex-direction:column;gap:0}
+.spec-row{display:flex;justify-content:space-between;gap:16px;padding:9px 0;
+  border-bottom:1px dashed rgba(87,224,232,.14);font-family:var(--mono);font-size:11px;letter-spacing:.07em}
+.spec-row:last-child{border-bottom:0}
+.spec-row dt{color:var(--dimmer);text-transform:uppercase;white-space:nowrap}
+.spec-row dd{color:var(--cyan);text-align:right}
+
+/* 渲染图：影院框 */
+.render-frame{position:relative;margin-top:clamp(26px,4vh,44px);border:1px solid var(--line-c);
+  background:#050409;overflow:hidden;transform-style:preserve-3d;transition:transform .5s var(--ease),box-shadow .5s}
+.render-frame:hover{box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 1px rgba(87,224,232,.16)}
+.render-bar{height:clamp(14px,2.4vh,26px);background:
+  repeating-linear-gradient(90deg,rgba(87,224,232,.09) 0 1px,transparent 1px 9px)}
+.render-img{position:relative;overflow:hidden}
+.render-img img{width:100%;display:block;filter:saturate(.96) contrast(1.05);
+  transition:filter .9s var(--ease),transform 1.6s var(--ease)}
+.render-frame:hover .render-img img{filter:saturate(1.1) contrast(1.1);transform:scale(1.022)}
+.render-scan{position:absolute;left:0;right:0;height:34%;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,rgba(87,224,232,.13),transparent);
+  animation:rScan 5.5s ease-in-out infinite}
+@keyframes rScan{0%{top:-36%}100%{top:104%}}
+.render-cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
+  padding:15px clamp(14px,2vw,22px);border-top:1px solid rgba(87,224,232,.13);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dimmer);text-transform:uppercase}
+.render-cap b{color:var(--cyan);font-weight:400}
+
+/* 说明卡 */
+.note-card{border:1px solid var(--line-c);background:rgba(10,9,15,.6);padding:clamp(18px,2.4vw,26px);
+  margin-top:clamp(22px,3.4vh,34px)}
+.note-card h3{font-family:var(--serif);font-size:19px;color:var(--paper);letter-spacing:.04em;margin-bottom:12px}
+.note-card p{font-size:13.5px;color:var(--dim);letter-spacing:.02em}
+.note-card ul{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:9px}
+.note-card li{position:relative;padding-left:19px;font-size:13px;color:var(--dim);letter-spacing:.02em}
+.note-card li::before{content:'';position:absolute;left:0;top:.72em;width:6px;height:1px;background:var(--cyan)}
+.note-card li b{color:var(--cyan);font-weight:400}
+
+/* ============================================================
+   板块一 · 出国申请作品集（分页阅读器，纸白主题区别于其余板块）
+   22 页由 PDF 渲染成 JPEG 后逐页展示，站点不提供原文件，
+   故读者无法下载、无法选中文字、无法复制文本
+   ============================================================ */
+#folio{background:linear-gradient(180deg,transparent,rgba(255,196,120,.03),transparent)}
+
+/* 阅读台 */
+.folio-reader{margin-top:clamp(18px,2.6vh,30px)}
+.fr-stage{position:relative;border:1px solid rgba(255,196,120,.26);background:#08070d;
+  overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.55)}
+.fr-stage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.42))}
+.fr-page{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;
+  background:#15121f}
+/* 页面层：绝对堆叠，靠 .on 控制显隐，实现翻页时交叉淡化 */
+.fr-l{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .5s var(--ease);
+  background:#15121f}
+.fr-l.on{opacity:1}
+.fr-l img{width:100%;height:100%;object-fit:contain;display:block;
+  pointer-events:none;user-select:none;-webkit-user-drag:none}
+/* 拦截层：吞掉拖拽与右键，避免整图被直接拖走。
+   cursor 跟随 body 的 none，由取景器光标层统一呈现，避免双光标重叠 */
+.fr-guard{position:absolute;inset:0;z-index:2;touch-action:pan-y;cursor:none}
+/* 翻页热区 */
+.fr-nav{position:absolute;top:0;bottom:0;width:17%;min-width:66px;z-index:4;
+  display:grid;place-items:center;opacity:0;transition:opacity .35s;background:none;border:0;padding:0}
+.fr-nav.prev{left:0}
+.fr-nav.next{right:0}
+.fr-stage:hover .fr-nav,.fr-nav:focus-visible{opacity:1}
+.fr-nav i{font-style:normal;font-family:var(--mono);font-size:20px;color:var(--gold);
+  background:rgba(6,5,10,.6);border:1px solid rgba(255,217,138,.34);
+  width:42px;height:42px;display:grid;place-items:center;border-radius:50%;
+  transition:transform .3s var(--ease),background .3s,border-color .3s}
+.fr-nav:hover i{background:rgba(255,182,72,.16);border-color:rgba(255,217,138,.7);transform:scale(1.1)}
+.fr-nav:disabled{opacity:0!important;pointer-events:none}
+/* 角标 */
+.fr-badge{position:absolute;left:12px;top:12px;z-index:5;font-family:var(--mono);
+  font-size:9.5px;letter-spacing:.16em;color:var(--gold);background:rgba(6,5,10,.78);
+  border:1px solid rgba(255,217,138,.28);padding:3px 9px;text-transform:uppercase}
+.fr-num{position:absolute;right:12px;top:12px;z-index:5;font-family:var(--mono);
+  font-size:10.5px;letter-spacing:.14em;color:var(--paper);background:rgba(6,5,10,.78);
+  border:1px solid rgba(255,190,120,.22);padding:3px 9px}
+.fr-num b{color:var(--amber);font-weight:400}
+/* 控制条 */
+.fr-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  margin-top:12px;padding:11px clamp(12px,1.6vw,18px);
+  border:1px solid rgba(255,196,120,.2);background:rgba(12,10,18,.62)}
+.fr-count{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--paper)}
+.fr-count b{color:var(--amber);font-weight:400}
+.fr-sep{width:1px;height:15px;background:rgba(255,190,120,.2)}
+.fr-btns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.fbtn-s{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);border:1px solid rgba(255,190,120,.26);background:rgba(255,182,72,.05);
+  padding:7px 13px;transition:color .3s,border-color .3s,background .3s}
+.fbtn-s:hover{color:var(--gold);border-color:rgba(255,217,138,.6);background:rgba(255,182,72,.13)}
+.fbtn-s.on{color:#0a0703;background:var(--amber);border-color:var(--amber)}
+/* 缩略图胶卷 */
+.fr-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));
+  gap:8px;margin-top:12px}
+.fr-thumbs.hide{display:none}
+.ft{position:relative;border:1px solid rgba(255,196,120,.18);background:#0b0910;
+  overflow:hidden;padding:0;transition:border-color .3s,transform .3s var(--ease)}
+.ft img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;
+  filter:saturate(.86) brightness(.82);transition:filter .4s}
+.ft:hover{border-color:rgba(255,217,138,.55);transform:translateY(-2px)}
+.ft:hover img{filter:saturate(1.05) brightness(1)}
+.ft.on{border-color:var(--amber);box-shadow:0 0 0 1px rgba(255,182,72,.4)}
+.ft.on img{filter:saturate(1.1) brightness(1.04)}
+.ft span{position:absolute;left:4px;bottom:3px;font-family:var(--mono);font-size:8.5px;
+  letter-spacing:.08em;color:var(--paper);background:rgba(6,5,10,.76);padding:0 4px}
+/* 提示条 */
+.fr-hint{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--dim);
+  margin-top:11px;padding:9px 13px;border-left:2px solid rgba(255,182,72,.5);
+  background:rgba(255,182,72,.05)}
+.fr-hint b{color:var(--gold);font-weight:400}
+/* 全屏：画面撑满屏幕，比例交由 object-fit:contain 保持。
+   必须恢复系统光标 —— body 上是内联 cursor:none，而取景器光标层(.vf)
+   属于 body 子元素、不在全屏元素内部，全屏时浏览器只渲染全屏元素及其后代，
+   取景器不会显示，若不恢复光标将完全不可见（与灯箱光标问题同源） */
+.fr-stage:fullscreen{border:0;background:#000;width:100%;height:100%;cursor:default}
+.fr-stage:-webkit-full-screen{border:0;background:#000;width:100%;height:100%;cursor:default}
+.fr-stage:fullscreen .fr-page{aspect-ratio:auto;width:100%;height:100%}
+.fr-stage:-webkit-full-screen .fr-page{aspect-ratio:auto;width:100%;height:100%}
+.fr-stage:fullscreen .fr-guard{cursor:default}
+.fr-stage:-webkit-full-screen .fr-guard{cursor:default}
+.fr-stage:fullscreen .fr-num,.fr-stage:fullscreen .fr-badge{background:rgba(0,0,0,.6)}
+@media (max-width:900px){
+  .fr-nav{width:24%;min-width:52px}
+  .fr-nav i{width:36px;height:36px;font-size:17px}
+  .fr-ctl{gap:8px}
+  .fr-btns{margin-left:0;width:100%}
+  .fr-thumbs{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+}
+@media (max-width:560px){
+  .fr-badge{display:none}
+  .fr-thumbs{grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}
+}
+
+/* ============================================================
+   板块二 · 其他作品档案（白瓷主题，与琥珀/冷青刻意区分）
+   ============================================================ */
+#other{background:linear-gradient(180deg,transparent,rgba(244,239,230,.03),transparent)}
+#other .sec-k{color:var(--paper);opacity:.7}
+#other .sec-t em{color:var(--paper);text-shadow:0 0 30px rgba(244,239,230,.35)}
+#other .filters .fbtn:hover{border-color:rgba(244,239,230,.6);color:var(--paper)}
+#other .filters .fbtn.on{background:rgba(244,239,230,.1);border-color:rgba(244,239,230,.65);
+  color:var(--paper);box-shadow:0 0 20px rgba(244,239,230,.12)}
+#other .sheet{border-color:rgba(244,239,230,.14)}
+#other .shot:hover{border-color:rgba(244,239,230,.55);
+  box-shadow:0 22px 54px rgba(0,0,0,.6),0 0 0 1px rgba(244,239,230,.12)}
+#other .shot-img::after{background:linear-gradient(115deg,transparent 38%,rgba(244,239,230,.17) 50%,transparent 62%)}
+#other .shot-vf i{border-color:rgba(244,239,230,.8)}
+#other .shot-no{color:var(--paper);border-color:rgba(244,239,230,.25)}
+#other .shot-ev{color:var(--paper);border-color:rgba(244,239,230,.25)}
+#other .shot-cat{color:rgba(244,239,230,.75)}
+#other .sprocket i{background:rgba(244,239,230,.11)}
+
+/* 视频卡：内联播放器，点击直接播放，不进灯箱 */
+.shot-video .shot-img video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.shot-video .play-tag{position:absolute;left:9px;bottom:9px;z-index:3;font-family:var(--mono);
+  font-size:9.5px;letter-spacing:.16em;color:#0a0703;background:var(--paper);
+  padding:3px 9px;border-radius:2px;text-transform:uppercase;pointer-events:none}
+.shot-video{cursor:default}
+.shot-video:hover{transform:none}
+
+/* ============================================================
+   下一板块入口
+   ============================================================ */
+.next-board{position:relative;z-index:2;border-top:1px solid var(--line);
+  padding:clamp(76px,12vh,132px) 0;text-align:center;
+  background:radial-gradient(76% 108% at 50% 0%,rgba(255,182,72,.05),transparent 68%)}
+.nb-in{width:var(--shell);margin:0 auto}
+.nb-k{font-family:var(--mono);font-size:11px;letter-spacing:.32em;color:var(--amber);text-transform:uppercase}
+.nb-t{font-family:var(--serif);font-size:clamp(28px,5vw,54px);font-weight:400;margin-top:14px;line-height:1.2;color:var(--paper)}
+.nb-t em{font-style:normal;color:var(--cyan);text-shadow:0 0 34px rgba(87,224,232,.5)}
+.nb-s{margin-top:14px;font-size:14px;color:var(--dim);letter-spacing:.07em}
+.nb-cta{display:inline-flex;align-items:center;gap:12px;margin-top:34px;padding:15px 42px;
+  border:1px solid var(--amber);color:var(--amber);border-radius:2px;position:relative;overflow:hidden;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;
+  text-shadow:0 0 12px rgba(255,182,72,.4);transition:.34s var(--ease)}
+.nb-cta::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,217,138,.26),transparent);transition:left .62s var(--ease)}
+.nb-cta:hover{background:var(--amber);color:#0a0703;text-shadow:none;box-shadow:0 0 36px rgba(255,182,72,.42)}
+.nb-cta:hover::before{left:100%}
+.nb-back{margin-top:26px;font-family:var(--mono);font-size:11.5px;letter-spacing:.15em}
+.nb-back a{color:var(--dimmer);transition:color .25s,text-shadow .25s}
+.nb-back a:hover{color:var(--amber);text-shadow:0 0 12px rgba(255,182,72,.45)}
+
+/* footer */
+.foot{position:relative;z-index:2;border-top:1px solid var(--line);padding:34px 0 46px;text-align:center}
+.foot-in{width:var(--shell);margin:0 auto}
+.foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;margin-bottom:16px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.foot-links a{color:var(--dimmer);transition:color .25s}
+.foot-links a:hover{color:var(--amber)}
+.foot-copy{color:var(--dimmer);font-family:var(--mono);font-size:10.5px;letter-spacing:.1em}
+
+/* ============================================================
+   灯箱
+   ============================================================ */
+#lb{position:fixed;inset:0;z-index:150;background:rgba(4,3,7,.96);display:flex;
+  align-items:center;justify-content:center;opacity:0;visibility:hidden;
+  transition:opacity .42s ease,visibility .42s;backdrop-filter:blur(9px)}
+#lb.on{opacity:1;visibility:visible}
+.lb-in{position:relative;width:min(1500px,94vw);max-height:92svh;display:flex;flex-direction:column;gap:14px}
+.lb-stage{position:relative;flex:1 1 auto;min-height:0;display:grid;place-items:center}
+.lb-stage img{max-width:100%;max-height:74svh;object-fit:contain;border:1px solid rgba(255,182,72,.28);
+  box-shadow:0 30px 90px rgba(0,0,0,.8);animation:lbIn .5s var(--ease)}
+@keyframes lbIn{from{opacity:0;transform:scale(.965)}to{opacity:1;transform:none}}
+.lb-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--dim);text-transform:uppercase}
+.lb-bar b{color:var(--amber);font-weight:400}
+.lb-bar .c{color:var(--cyan)}
+.lb-x{position:absolute;right:-4px;top:-46px;width:38px;height:38px;border:1px solid var(--line);
+  border-radius:2px;font-family:var(--mono);font-size:17px;color:var(--dim);transition:.3s;line-height:1}
+.lb-x:hover{border-color:var(--red);color:var(--red);box-shadow:0 0 20px rgba(255,90,95,.28)}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:66px;
+  border:1px solid var(--line);background:rgba(6,5,10,.6);color:var(--amber);
+  font-family:var(--mono);font-size:19px;transition:.3s;border-radius:2px}
+.lb-nav:hover{border-color:var(--amber);background:var(--amber-d);box-shadow:0 0 26px rgba(255,182,72,.24)}
+.lb-prev{left:-62px}
+.lb-next{right:-62px}
+
+/* ============================================================
+   响应式
+   ============================================================ */
+@media (max-width:1180px){
+  .lb-prev{left:8px}.lb-next{right:8px}
+  .lb-x{right:8px;top:-44px}
+}
+@media (min-width:1900px){
+  .sheet-grid{columns:5}
+}
+@media (max-width:1400px){
+  .sheet-grid{columns:3}
+}
+@media (max-width:900px){
+  .sheet-grid{columns:2}
+  .gl-hud.tr{display:none}
+  .stage{height:clamp(340px,52vh,480px)}
+}
+@media (max-width:620px){
+  :root{--shell:92vw}
+  .hero-t .l2{padding-left:0}
+  .sheet-grid{columns:1}
+  .shot-meta{padding:10px 11px 12px}
+  .shot-t{font-size:14px}
+  .shot-spec{font-size:9px}
+  .shot-note{display:none}
+  .hud-bl{display:none}
+  .lb-nav{width:38px;height:54px;font-size:16px}
+  .console{padding:15px}
+  .spec-row{font-size:10px;gap:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important}
+  .reveal,.reveal-l{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 暗房显影开机序列 · 文艺版 ===== -->
+<div id="boot">
+  <div class="boot-safelight"></div>
+  <div class="boot-tray">
+    <figure class="boot-print">
+      <img src="./images/摄影 剧场/人像2.jpg" alt="正在显影的照片">
+      <div class="boot-ripple"></div>
+      <figcaption class="boot-print-cap"><i></i>DEVELOPING</figcaption>
+    </figure>
+    <div class="boot-verse">
+      <div class="boot-kicker">The Darkroom</div>
+      <div class="boot-poem" id="bootPoem">光在药水里醒来</div>
+      <div class="boot-sub2">其他作品 —— 档案 · 三维 · 与杂项</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 滚动进度 ===== -->
+<div id="prog"></div>
+
+<!-- ===== 全局特效层 ===== -->
+<div class="fx fx-grain"></div>
+<div class="fx fx-scan"></div>
+<div class="fx fx-vig"></div>
+<div class="fx fx-sweep"></div>
+
+<!-- ===== 背景氛围 ===== -->
+<div class="bg-layer">
+  <div class="bg-rays"></div>
+  <div class="bg-orb a"></div>
+  <div class="bg-orb b"></div>
+  <div class="bg-grid"></div>
+</div>
+<canvas id="dust"></canvas>
+
+<!-- ===== 取景器光标 ===== -->
+<div class="vf" id="vf">
+  <div class="vf-cross"></div>
+  <div class="vf-cross h"></div>
+  <div class="vf-br"><i></i><i></i><i></i><i></i></div>
+  <div class="vf-dot"></div>
+</div>
+
+<!-- ===== 常驻 HUD ===== -->
+<div class="hud hud-tr">
+  <div>FRAME <span id="frameNo">00</span> / 15</div>
+  <div>ZJH · PORTFOLIO <b>2026</b></div>
+</div>
+<div class="hud hud-bl">
+  <div>SCROLL <b id="hudPct">000</b>%</div>
+  <div>DEV TRAY · <span class="c">ACTIVE</span></div>
+</div>
+<div class="hud hud-br">
+  <div id="hudTC">00:00:00:00</div>
+  <div>FPS <span class="c" id="hudFps">--</span></div>
+</div>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="hero-in">
+    <div class="hero-k reveal">Other Works · Archive / 3D</div>
+    <h1 class="hero-t reveal">
+      其他<em>·</em>作品
+      <span class="l2">杂项档案与<span class="cy">三维线框</span></span>
+    </h1>
+    <div class="hero-rule reveal"></div>
+    <p class="hero-sub reveal"><span id="type"> </span><span class="cur"></span></p>
+
+    <div class="hero-stats reveal">
+      <div>
+        <div class="hs-n" data-to="15">0</div>
+        <div class="hs-l">档案作品</div>
+      </div>
+      <div>
+        <div class="hs-n" data-to="4">0</div>
+        <div class="hs-l">程序化几何体</div>
+      </div>
+      <div>
+        <div class="hs-n" data-to="0">0</div>
+        <div class="hs-l">第三方依赖</div>
+      </div>
+      <div>
+        <div class="hs-n" data-to="3">0</div>
+        <div class="hs-l">展示板块</div>
+      </div>
+    </div>
+
+    <div class="hero-cta reveal">
+      <a href="#folio" class="btn magnetic"><span>出国作品集 ↓</span></a>
+      <a href="#other" class="btn wt magnetic"><span>其他作品档案 ↓</span></a>
+      <a href="#d3" class="btn cy magnetic"><span>查看三维线框 ↓</span></a>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 跑马灯 ===== -->
+<div class="mq">
+  <div class="mq-track" id="mqTrack">
+    <span>FOLIO <b>22 PAGES</b></span><span>SPATIAL <i>EXPERIENCE DESIGN</i></span>
+    <span>ARCHIVE <i>其他作品</i></span><span>SCULPT <i>雕刻</i></span><span>CLAY <i>白模</i></span>
+    <span>RENDER <i>角色渲染</i></span><span>MOTION <i>手绘动画</i></span>
+    <span>WIREFRAME <i>ICOSAHEDRON</i></span><span>VERTEX <i>PROJECTION</i></span>
+    <span>ZERO <b>DEPENDENCY</b></span><span>CANVAS <i>2D PIPELINE</i></span>
+    <span>PERSPECTIVE <b>FOV 2.6</b></span>
+  </div>
+</div>
+
+<main>
+<!-- ============================================================
+     板块一 · 出国申请作品集（分页阅读器）
+     22 页逐页呈现，站点不提供原文件下载
+     ============================================================ -->
+<section class="sec" id="folio">
+  <div class="sec-in">
+    <div class="sec-head reveal">
+      <div class="sec-k">Section 01 · Study-Abroad Portfolio</div>
+      <h2 class="sec-t">出国申请 <em>作品集</em></h2>
+      <p class="sec-d">早期为出国申请整理的 Spatial Experience Design 作品集，22 页、全英文排版，收录未来影院、社区影院、复古服装店与私密卧室四个项目。以下按页翻阅。</p>
+    </div>
+
+    <div class="folio-reader reveal">
+      <div class="fr-stage" id="frStage">
+        <div class="fr-page" id="frPage">
+          <!-- 双层交替承载当前页与目标页，实现交叉淡化；
+               其余页面不进入 DOM，按需加载，避免一次性拉取 5MB -->
+          <figure class="fr-l on" id="frA"><img alt="作品集第 1 页"></figure>
+          <figure class="fr-l" id="frB"><img alt=""></figure>
+          <div class="fr-guard" id="frGuard"></div>
+          <button class="fr-nav prev" id="frPrev" type="button" aria-label="上一页"><i>‹</i></button>
+          <button class="fr-nav next" id="frNext" type="button" aria-label="下一页"><i>›</i></button>
+          <span class="fr-badge">Portfolio · Overseas</span>
+          <span class="fr-num"><b id="frCur">01</b> / <span id="frTot">22</span></span>
+        </div>
+      </div>
+
+      <div class="fr-ctl">
+        <span class="fr-count">第 <b id="frCur2">01</b> 页 · 共 <span id="frTot2">22</span> 页</span>
+        <span class="fr-sep"></span>
+        <span class="fr-count" id="frSpec">1708 × 1280 · 逐页图像</span>
+        <div class="fr-btns">
+          <button class="fbtn-s" id="frThumb" type="button">目录 ▦</button>
+          <button class="fbtn-s" id="frFull" type="button">全屏 ⛶</button>
+        </div>
+      </div>
+
+      <div class="fr-thumbs hide" id="frThumbs"></div>
+
+      <p class="fr-hint">全部页面以<b>图像</b>逐页呈现，文字不可选中、不提供原文件；<b>← →</b> 方向键或点击画面左右两侧翻页。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     板块二 · 其他作品档案
+     ============================================================ -->
+<section class="sec" id="other">
+  <div class="sec-in">
+    <div class="sec-head reveal">
+      <div class="sec-k">Section 02 · Archive</div>
+      <h2 class="sec-t">其他 <em>作品档案</em></h2>
+      <p class="sec-d">数字雕刻、角色渲染、白模场景、室内表现与手绘动画的过程档案。灰模保留雕刻笔触，白模保留体量关系——它们都是作品的中间态，也是最诚实的样子。点击任意帧进入全屏灯箱；视频卡点击直接播放。</p>
+    </div>
+
+    <div class="filters reveal" id="ofilters"></div>
+
+    <div class="sheet reveal">
+      <div class="sprocket" id="ospTop"></div>
+      <div class="sheet-grid" id="ogrid"></div>
+      <div class="sprocket" id="ospBot"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     板块三 · 三维（程序化线框渲染）
+     ============================================================ -->
+<section class="sec" id="d3">
+  <div class="sec-in">
+    <div class="sec-head reveal">
+      <div class="sec-k cy">Section 03 · Wireframe</div>
+      <h2 class="sec-t">三维 <span class="cy">线框渲染</span></h2>
+      <p class="sec-d">手写 Canvas 2D 三维投影引擎：顶点旋转、透视除法、深度雾化与加色发光，全部由原生代码逐帧计算，未引入任何第三方三维库。拖拽舞台可旋转模型，松手后带惯性衰减。</p>
+    </div>
+
+    <div class="d3-wrap">
+      <div class="stage reveal" id="stage">
+        <canvas id="gl"></canvas>
+        <div class="stage-corner tl"><i></i><i></i></div>
+        <div class="stage-corner tr"><i></i><i></i></div>
+        <div class="stage-corner bl"><i></i><i></i></div>
+        <div class="stage-corner br"><i></i><i></i></div>
+        <div class="gl-hud tl">
+          <div>GEO <b id="hGeo">ICOSAHEDRON</b></div>
+          <div>VERT <b id="hVert">0</b> · EDGE <b id="hEdge">0</b></div>
+        </div>
+        <div class="gl-hud tr">
+          <div>YAW <b id="hYaw">0.0</b>° · PITCH <b id="hPitch">0.0</b>°</div>
+          <div>ZOOM <b id="hZoom">1.00</b>× · FPS <b id="hFps">--</b></div>
+        </div>
+        <div class="stage-hint">拖拽旋转 · 松手惯性</div>
+      </div>
+
+      <div class="console reveal">
+        <div class="cn-k">Geometry Console</div>
+        <div class="geo-btns" id="geoBtns"></div>
+        <div class="cn-row">
+          <button class="tgl on" id="tglSpin"><i></i>自动旋转</button>
+          <button class="tgl on" id="tglVert"><i></i>显示顶点</button>
+          <button class="tgl on" id="tglGlow"><i></i>加色发光</button>
+          <div class="zoomer">
+            <button id="zOut" aria-label="缩小">−</button>
+            <span id="zVal">1.00×</span>
+            <button id="zIn" aria-label="放大">+</button>
+          </div>
+        </div>
+
+        <dl class="spec-list">
+          <div class="spec-row"><dt>渲染管线</dt><dd>Canvas 2D · 逐帧投影</dd></div>
+          <div class="spec-row"><dt>投影方式</dt><dd>透视 · FOV 2.6</dd></div>
+          <div class="spec-row"><dt>变换顺序</dt><dd>Y 轴偏航 → X 轴俯仰</dd></div>
+          <div class="spec-row"><dt>深度处理</dt><dd>画家算法排序 + 雾化衰减</dd></div>
+          <div class="spec-row"><dt>发光合成</dt><dd>globalCompositeOperation: lighter</dd></div>
+          <div class="spec-row"><dt>第三方库</dt><dd>0 个 · 零外部依赖</dd></div>
+          <div class="spec-row"><dt>当前几何体</dt><dd id="sGeo">—</dd></div>
+          <div class="spec-row"><dt>顶点 / 边</dt><dd id="sVE">—</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- 渲染图主体 -->
+    <div class="render-frame reveal" id="renderFrame">
+      <div class="render-bar"></div>
+      <div class="render-img">
+        <img loading="lazy" src="./images/摄影 剧场/健身房3Dmax渲染.jpg" alt="健身房 3D Max 渲染图">
+        <div class="render-scan"></div>
+      </div>
+      <div class="render-bar"></div>
+      <div class="render-cap">
+        <span>健身房 · <b>3D MAX 渲染输出</b></span>
+        <span>2538 × 1080 · <b>2.35:1</b> · 0.59 MB</span>
+      </div>
+    </div>
+
+    <div class="note-card reveal">
+      <h3>关于本板块的三维呈现</h3>
+      <p>本页三维部分由两条线构成：上方是可交互的程序化线框渲染，下方是实际的 3D Max 渲染输出图。当前站点素材库中尚无 glTF / OBJ / FBX 等三维模型源文件，因此线框几何体由代码实时生成，不加载外部模型；渲染图为本项目真实产出。</p>
+      <ul>
+        <li><b>可交互线框</b>：立方体、二十面体、环面、点云球四种几何体，顶点坐标由代码生成</li>
+        <li><b>真实渲染输出</b>：健身房 3D Max 渲染图，2538×1080 超宽画幅</li>
+        <li><b>预留模型接口</b>：日后放入 .glb / .gltf 文件即可在此接入模型查看器</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 下一板块 ===== -->
+<section class="next-board">
+  <div class="nb-in">
+    <div class="nb-k reveal">Back Home · 返回作品集</div>
+    <h2 class="nb-t reveal">回到 · <em>作品集首页</em></h2>
+    <p class="nb-s reveal">从出国作品集、杂项档案到程序化线框 —— 返回起点，继续查看其余板块</p>
+    <a href="index.html" class="nb-cta reveal magnetic">返回首页 →</a>
+    <p class="nb-back reveal"><a href="sketch-portfolio.html">上一板块：手绘 / 原画</a> ｜ <a href="interior-design.html">室内设计</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-links">
+      <a href="#folio">出国作品集</a>
+      <a href="#other">作品档案</a>
+      <a href="#d3">三维</a>
+      <a href="index.html">作品集首页</a>
+      <a href="sketch-portfolio.html">手绘原画</a>
+      <a href="style-lora-showcase.html">风格化 LoRA</a>
+    </div>
+    <p class="foot-copy">© 2026 张珺涵 · 其他作品 · 杂项档案 × 程序化线框 × 出国作品集</p>
+  </div>
+</footer>
+
+<!-- ===== 灯箱 ===== -->
+<div id="lb" role="dialog" aria-modal="true" aria-label="作品大图">
+  <div class="lb-in">
+    <button class="lb-x" id="lbX" aria-label="关闭">✕</button>
+    <div class="lb-stage">
+      <button class="lb-nav lb-prev" id="lbPrev" aria-label="上一张">‹</button>
+      <img id="lbImg" src="" alt="">
+      <button class="lb-nav lb-next" id="lbNext" aria-label="下一张">›</button>
+    </div>
+    <div class="lb-bar">
+      <span id="lbMeta">—</span>
+      <span id="lbCount">—</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- 工具 ---------- */
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+var mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : {matches:false};
+var reduce = !!mqReduce.matches;
+var isTouch = window.matchMedia ? window.matchMedia('(hover:none)').matches : false;
+
+/* ============================================================
+   数据：其他作品档案（Section 02）
+   w/h/mb 为入库成品实测元数据；note 只写目视可见内容，不编造软件与流程
+   ============================================================ */
+var OTHERS = [
+  {src:'./images/其他作品/雕塑-男性躯干灰模.jpg',  title:'男性躯干 · 灰模',   cat:'sculpt',  w:3000, h:4000, mb:1.99, note:'数字雕刻灰模，保留肌群雕刻笔触与布线痕迹。'},
+  {src:'./images/其他作品/雕塑-龙首灰模.jpg',      title:'龙首 · 灰模',       cat:'sculpt',  w:3000, h:1864, mb:0.28, note:'带棘刺与獠牙的龙首雕刻，体量与剪影优先。'},
+  {src:'./images/其他作品/角色-眼镜男暗光渲染.jpg', title:'眼镜男 · 暗光渲染', cat:'char',    w:3000, h:2088, mb:0.42, note:'角色渲染，单侧戏剧光，强调镜片折射与皮肤质感。'},
+  {src:'./images/其他作品/角色-眼镜男卫衣渲染.jpg', title:'眼镜男 · 中性光',   cat:'char',    w:3000, h:2088, mb:0.22, note:'同一角色的中性光正面渲染，用于形体校验。'},
+  {src:'./images/其他作品/角色-光头头部渲染.jpg',   title:'头部 · 渲染',       cat:'char',    w:1080, h:1080, mb:1.04, note:'头部渲染输出，方形画幅。'},
+  {src:'./images/其他作品/角色-眼部贴图特写.jpg',   title:'眼部 · 贴图特写',   cat:'char',    w:1080, h:1920, mb:0.67, note:'眼部贴图与毛发细节特写，竖幅。'},
+  {src:'./images/其他作品/角色-渲染屏幕记录.jpg',   title:'渲染 · 屏幕记录',   cat:'char',    w:1032, h:1834, mb:0.42, note:'渲染过程的屏幕记录照，保留工作环境原貌。'},
+  {src:'./images/其他作品/白模-巨首展厅.jpg',       title:'巨首展厅 · 白模',   cat:'white',   w:1920, h:1080, mb:0.63, note:'白模场景，巨型头像与展墙烛台，验证空间体量。'},
+  {src:'./images/其他作品/白模-墙面剪影.jpg',       title:'墙面剪影 · 白模',   cat:'white',   w:1920, h:1080, mb:0.97, note:'方块拼贴构成的侧脸剪影装置，白模阶段。'},
+  {src:'./images/其他作品/白模-巨首侧影.jpg',       title:'巨首侧影 · 白模',   cat:'white',   w:1920, h:1080, mb:0.23, note:'巨首侧面与蓝框展墙，白模光影关系校验。'},
+  {src:'./images/其他作品/白模-发丝吊顶特写.jpg',   title:'发丝吊顶 · 白模',   cat:'white',   w:1920, h:1080, mb:0.59, note:'发丝状吊顶构件特写，白模细节密度展示。'},
+  {src:'./images/其他作品/室内-复古精品店.jpg',     title:'复古精品店 · 室内', cat:'interior',w:1920, h:1080, mb:0.32, note:'石墙、绿丝绒沙发与织物陈列的室内表现。'},
+  {src:'./images/其他作品/室内-中式卧室.jpg',       title:'中式卧室 · 室内',   cat:'interior',w:1200, h:750,  mb:0.41, note:'暗调中式卧室，吊灯与格栅屏风的夜景表现。'},
+  {src:'./images/其他作品/硬表面-玫瑰金甲虫.jpg',   title:'玫瑰金甲虫 · 硬表面', cat:'hard',  w:1593, h:1146, mb:0.19, note:'珠宝级金属甲虫，镜面反射与镶嵌细节。'},
+  {src:'./images/其他作品/手绘动画-树灵居所.mp4',   title:'树灵居所 · 手绘动画', cat:'motion', w:1280, h:720, mb:4.83, type:'video', poster:'./images/其他作品/手绘动画-树灵居所-封面.jpg', dur:28.6, note:'Mental Canvas 手绘素描动画，镜头环绕树灵居所。'}
+];
+
+var OCATS = [
+  {id:'all',      label:'全部'},
+  {id:'sculpt',   label:'雕刻'},
+  {id:'char',     label:'角色'},
+  {id:'white',    label:'白模'},
+  {id:'interior', label:'室内'},
+  {id:'hard',     label:'硬表面'},
+  {id:'motion',   label:'动画'}
+];
+
+/* 宽高比 -> CSS aspect-ratio，保持原始画幅不裁切变形 */
+function ar(o){ return o.w + ' / ' + o.h; }
+function spec(o){
+  var base = o.w + '×' + o.h + ' · ' + (o.w/o.h).toFixed(2) + ':1 · ' + o.mb.toFixed(2) + ' MB';
+  if(o.type === 'video' && o.dur) base += ' · ' + o.dur.toFixed(1) + 's';
+  return base;
+}
+
+/* ============================================================
+   渲染接触印相表
+   ============================================================ */
+var LB = [];   /* 灯箱序列 = 档案数据集里的全部图片（视频不进灯箱，内联播放） */
+function buildLB(){
+  LB = OTHERS.filter(function(o){ return o.type !== 'video'; });
+}
+function lbIndexOf(src){
+  for(var i=0;i<LB.length;i++) if(LB[i].src === src) return i;
+  return -1;
+}
+function shotCard(p, n){
+  var no = ('0' + n).slice(-2);
+  var isVid = p.type === 'video';
+  var lbI = isVid ? -1 : lbIndexOf(p.src);
+  var media = isVid
+    ? '<video loading="lazy" preload="none" muted loop playsinline src="'+p.src+'" poster="'+(p.poster||'')+'"></video>'
+    : '<img loading="lazy" src="'+p.src+'" alt="'+p.title+'">';
+  return '<article class="shot reveal'+(isVid?' shot-video':'')+'" data-cat="'+p.cat+'"'
+       + (isVid ? ' data-vid="1"' : ' data-lb="'+lbI+'"')
+       + ' tabindex="0" role="button" aria-label="'+p.title+(isVid?' 播放视频':' 查看大图')+'">'
+       +    '<div class="shot-img" style="aspect-ratio:'+ar(p)+'">'
+       +      media
+       +      '<span class="shot-no">FRAME '+no+'</span>'
+       +      '<span class="shot-ev">'+(p.type==='video' ? p.dur.toFixed(1)+' s' : (p.w*p.h/1e6).toFixed(1)+' MP')+'</span>'
+       +      (isVid ? '<span class="play-tag">▶ 播放</span>' : '')
+       +      '<span class="shot-vf"><i></i><i></i><i></i><i></i></span>'
+       +    '</div>'
+       +    '<div class="shot-meta">'
+       +      '<div class="shot-cat">'+catLabel(p.cat)+'</div>'
+       +      '<h3 class="shot-t">'+p.title+'</h3>'
+       +      '<div class="shot-spec">'+spec(p)+'</div>'
+       +      '<p class="shot-note">'+p.note+'</p>'
+       +    '</div>'
+       +  '</article>';
+}
+function buildGrid(gridSel, data, spTop, spBot, slots){
+  var grid = $(gridSel);
+  if(!grid) return;
+  var html = '';
+  var n = 0;
+  data.forEach(function(p){
+    n++;
+    html += shotCard(p, n);
+  });
+  (slots || []).forEach(function(s){
+    n++;
+    var no = ('0' + n).slice(-2);
+    html += '<div class="slot reveal" data-cat="'+s.cat+'" data-slot="1">'
+         +    '<div class="slot-plus">＋</div>'
+         +    '<div class="slot-t">FRAME '+no+' · 待补充</div>'
+         +    '<div class="slot-d">预留位 · '+s.label+'</div>'
+         +  '</div>';
+  });
+  grid.innerHTML = html;
+  [spTop, spBot].forEach(function(id){
+    var el = $('#'+id);
+    if(!el) return;
+    var s = '';
+    for(var i=0;i<48;i++) s += '<i></i>';
+    el.innerHTML = s;
+  });
+}
+function buildGallery(){
+  buildLB();
+  buildGrid('#ogrid', OTHERS, 'ospTop', 'ospBot', null);
+}
+function catLabel(id){
+  for(var i=0;i<OCATS.length;i++) if(OCATS[i].id===id) return OCATS[i].label;
+  return id;
+}
+
+/* ---------- 筛选（通用） ---------- */
+function buildFilters(boxSel, gridSel, cats){
+  var box = $(boxSel);
+  if(!box) return;
+  box.innerHTML = cats.map(function(c,i){
+    return '<button class="fbtn'+(i===0?' on':'')+'" data-f="'+c.id+'">'+c.label+'</button>';
+  }).join('');
+  box.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.fbtn') : null;
+    if(!b) return;
+    $$('.fbtn', box).forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    var f = b.getAttribute('data-f');
+    $$((gridSel||'#ogrid') + ' > *').forEach(function(el){
+      var ok = (f==='all') || (el.getAttribute('data-cat')===f);
+      el.classList.toggle('hide', !ok);
+    });
+  });
+}
+function buildAllFilters(){
+  buildFilters('#ofilters', '#ogrid', OCATS);
+}
+
+/* ---------- 视频卡内联播放 ---------- */
+function bindVideoCards(){
+  var grids = ['#ogrid'];
+  grids.forEach(function(sel){
+    var g = $(sel);
+    if(!g) return;
+    g.addEventListener('click', function(e){
+      var card = e.target.closest ? e.target.closest('.shot-video') : null;
+      if(!card) return;
+      var v = card.querySelector('video');
+      var tag = card.querySelector('.play-tag');
+      if(!v) return;
+      if(v.paused){
+        v.preload = 'auto';
+        var pr = v.play();
+        if(pr && pr.catch) pr.catch(function(){});
+        if(tag) tag.textContent = '❚❚ 暂停';
+      } else {
+        v.pause();
+        if(tag) tag.textContent = '▶ 播放';
+      }
+    });
+    g.addEventListener('keydown', function(e){
+      if(e.key!=='Enter' && e.key!==' ') return;
+      var card = e.target.closest ? e.target.closest('.shot-video') : null;
+      if(!card) return;
+      e.preventDefault();
+      card.click();
+    });
+  });
+}
+
+/* ---------- 灯箱（档案板块的图片序列；视频不进灯箱） ---------- */
+var lbIdx = 0;
+function lbOpen(i){
+  var lb = $('#lb'); if(!lb || !LB.length) return;
+  lbIdx = ((i % LB.length) + LB.length) % LB.length;
+  var p = LB[lbIdx];
+  var img = $('#lbImg');
+  img.src = p.src;
+  img.alt = p.title;
+  $('#lbMeta').innerHTML = '<b>'+p.title+'</b> · '+catLabel(p.cat)+' · <span class="c">'+spec(p)+'</span>';
+  $('#lbCount').textContent = ('0'+(lbIdx+1)).slice(-2) + ' / ' + ('0'+LB.length).slice(-2);
+  lb.classList.add('on');
+  document.body.style.overflow = 'hidden';
+  var vf = $('#vf'); if(vf) vf.classList.add('in-lb');   /* 灯箱内隐藏贯穿准星线 */
+}
+function lbClose(){
+  var lb = $('#lb'); if(!lb) return;
+  lb.classList.remove('on');
+  document.body.style.overflow = '';
+  var vf = $('#vf'); if(vf) vf.classList.remove('in-lb');
+  /* 关闭灯箱时暂停所有内联播放的视频，避免后台继续解码 */
+  $$('video').forEach(function(v){
+    if(!v.paused) v.pause();
+  });
+  $$('.play-tag').forEach(function(t){ t.textContent = '▶ 播放'; });
+}
+function bindLightbox(){
+  ['#ogrid'].forEach(function(sel){
+    var grid = $(sel); if(!grid) return;
+    grid.addEventListener('click', function(e){
+      var el = e.target.closest ? e.target.closest('.shot') : null;
+      if(!el || el.classList.contains('shot-video')) return;
+      lbOpen(parseInt(el.getAttribute('data-lb'),10) || 0);
+    });
+    grid.addEventListener('keydown', function(e){
+      if(e.key!=='Enter' && e.key!==' ') return;
+      var el = e.target.closest ? e.target.closest('.shot') : null;
+      if(!el || el.classList.contains('shot-video')) return;
+      e.preventDefault();
+      lbOpen(parseInt(el.getAttribute('data-lb'),10) || 0);
+    });
+  });
+  $('#lbX').addEventListener('click', lbClose);
+  $('#lbPrev').addEventListener('click', function(){ lbOpen(lbIdx-1); });
+  $('#lbNext').addEventListener('click', function(){ lbOpen(lbIdx+1); });
+  $('#lb').addEventListener('click', function(e){ if(e.target.id==='lb') lbClose(); });
+  document.addEventListener('keydown', function(e){
+    var lb = $('#lb'); if(!lb || !lb.classList.contains('on')) return;
+    if(e.key==='Escape') lbClose();
+    else if(e.key==='ArrowLeft') lbOpen(lbIdx-1);
+    else if(e.key==='ArrowRight') lbOpen(lbIdx+1);
+  });
+}
+
+/* ============================================================
+   开机显影 · 文艺版时间线
+   0.00s 安全灯下相纸入药水（wet）
+   0.35s 药水涟漪扫过
+   0~3.3s 影像由黑褐渐渐显影（CSS filter 过渡）
+   1.0s 起 诗句逐字晕开（每字 170ms）
+   显影完成后 0.9s 淡出进入页面
+   ============================================================ */
+function runBoot(done){
+  var box = $('#boot'), poem = $('#bootPoem');
+  if(!box){ if(done) done(); return; }
+  if(reduce){ box.classList.add('gone'); if(done) done(); return; }
+
+  /* 诗句拆字：每字包 span，初始模糊透明 */
+  var txt = poem ? poem.textContent.trim() : '';
+  var chars = [];
+  if(poem && txt){
+    poem.innerHTML = '';
+    for(var i=0;i<txt.length;i++){
+      var sp = document.createElement('span');
+      sp.className = 'ch';
+      sp.textContent = txt.charAt(i);
+      poem.appendChild(sp);
+      chars.push(sp);
+    }
+  }
+
+  /* 启动显影：CSS 过渡接管全部视觉变化 */
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      box.classList.add('wet');
+      /* 逐字点亮：1.0s 起，每字 170ms */
+      chars.forEach(function(c,k){
+        setTimeout(function(){ c.classList.add('on'); }, 1000 + k*170);
+      });
+      /* 显影 3.3s + 停留 0.9s 后淡出（.gone 自带 1.15s 过渡） */
+      setTimeout(function(){
+        box.classList.add('gone');
+        if(done) setTimeout(done, 500);
+      }, 4200);
+    });
+  });
+
+  /* 图片解码失败兜底：相纸区不能空着，直接进页面 */
+  var img = box.querySelector('.boot-print img');
+  if(img && img.complete && !img.naturalWidth){
+    img.style.visibility = 'hidden';
+  }
+}
+
+/* ============================================================
+   显影揭示（滚动进入）
+   ============================================================ */
+function bindReveal(){
+  var els = $$('.reveal, .reveal-l');
+  if(!('IntersectionObserver' in window) || reduce){
+    els.forEach(function(e){ e.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(en){
+    en.forEach(function(x){
+      if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); }
+    });
+  }, {threshold:.13, rootMargin:'0px 0px -46px 0px'});
+  els.forEach(function(e){ io.observe(e); });
+}
+
+/* ============================================================
+   滚动进度 / 帧计数 / 时间码 / FPS
+   ============================================================ */
+var fpsSamples = [], lastFpsPaint = 0;
+function bindProgress(){
+  var prog = $('#prog'), pct = $('#hudPct'), fno = $('#frameNo'), tc = $('#hudTC');
+  var raf = false;
+  function paint(){
+    raf = false;
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
+    if(prog) prog.style.width = (p*100).toFixed(2) + '%';
+    if(pct) pct.textContent = ('00' + Math.round(p*100)).slice(-3);
+    if(fno) fno.textContent = ('0' + Math.min(15, Math.round(p*15)+1)).slice(-2);
+  }
+  window.addEventListener('scroll', function(){ if(!raf){ raf = true; requestAnimationFrame(paint); } }, {passive:true});
+  window.addEventListener('resize', paint);
+  paint();
+
+  /* 时间码 + FPS */
+  var t0 = Date.now(), frames = 0;
+  (function loop(){
+    frames++;
+    var now = performance.now();
+    fpsSamples.push(now);
+    while(fpsSamples.length && now - fpsSamples[0] > 1000) fpsSamples.shift();
+    if(now - lastFpsPaint > 480){
+      lastFpsPaint = now;
+      var fps = fpsSamples.length;
+      var a = $('#hudFps'), b = $('#hFps');
+      if(a) a.textContent = fps;
+      if(b) b.textContent = fps;
+      if(tc){
+        var ms = Date.now() - t0;
+        var hh = Math.floor(ms/3600000), mm = Math.floor(ms%3600000/60000),
+            ss = Math.floor(ms%60000/1000), ff = frames % 25;
+        tc.textContent = ('0'+hh).slice(-2)+':'+('0'+mm).slice(-2)+':'+('0'+ss).slice(-2)+':'+('0'+ff).slice(-2);
+      }
+    }
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* ============================================================
+   板块一 · 分页阅读器
+   22 页图像按需加载：只拉当前页与前后各一页，其余等翻页时再取。
+   站点不提供原文件，页面文字不可选中、图像不可拖拽。
+   两层交替承载，翻页时交叉淡化，避免翻页瞬间空白。
+   ============================================================ */
+var FOLIO_DIR = './images/folio/';
+var FOLIO_N = 22;
+var folioLoaded = {};          /* 已进入 DOM 的页码 */
+var folioIdx = 0;              /* 当前页索引（0 起） */
+var folioTop = 'frA';          /* 当前显示层的 id，翻页时切到另一层 */
+var folioVisible = false;      /* 阅读器是否处于视口内，用于限定方向键作用域 */
+var folioBusy = false;         /* 翻页过渡中，忽略连续触发 */
+
+function folioSrc(i){ return FOLIO_DIR + 'p' + ('0'+(i+1)).slice(-2) + '.jpg'; }
+function folioThumb(i){ return FOLIO_DIR + 't' + ('0'+(i+1)).slice(-2) + '.jpg'; }
+
+/* 邻页预取：用 Image 预热缓存，不插入 DOM */
+function folioPreload(i){
+  [i-1, i+1].forEach(function(k){
+    if(k < 0 || k >= FOLIO_N || folioLoaded[k+1]) return;
+    var im = new Image();
+    im.src = folioSrc(k);
+  });
+}
+
+/* 渲染指定页到隐藏层，图片就绪后再交换显隐 */
+function folioGo(i, immediate){
+  if(i < 0 || i >= FOLIO_N) return;
+  if(i === folioIdx && folioLoaded[i+1]) return;
+  if(!immediate && folioBusy) return;
+
+  var stage = $('#frStage'); if(!stage) return;
+  var from = folioTop, to = (from === 'frA') ? 'frB' : 'frA';
+  var layA = $('#'+from), layB = $('#'+to);
+  if(!layA || !layB) return;
+  var img = layB.querySelector('img');
+  if(!img) return;
+
+  var apply = function(){
+    img.src = folioSrc(i);
+    img.alt = '作品集第 ' + (i+1) + ' 页';
+    folioIdx = i;
+    folioLoaded[i+1] = true;
+    layB.classList.add('on');
+    layA.classList.remove('on');
+    folioTop = to;
+    /* 旧层的 src 保留：它正在淡出，清空会导致过渡瞬间空白；
+       全程只有两层，内存中最多驻留两张图 */
+    folioSync();
+    folioPreload(i);
+    setTimeout(function(){ folioBusy = false; }, immediate ? 0 : 460);
+  };
+
+  folioBusy = true;
+  if(img.complete && img.naturalWidth && img.getAttribute('src') === folioSrc(i)){
+    apply();
+  } else {
+    var done = false;
+    var fire = function(){ if(done) return; done = true; img.removeEventListener('load', fire); img.removeEventListener('error', fire); apply(); };
+    img.addEventListener('load', fire);
+    img.addEventListener('error', fire);
+    img.src = folioSrc(i);
+    /* 兜底：网络异常时也要让计数器与按钮状态跟上 */
+    setTimeout(fire, 9000);
+  }
+}
+
+/* 同步计数、按钮禁用态与缩略图高亮 */
+function folioSync(){
+  var n = ('0'+(folioIdx+1)).slice(-2), t = ('0'+FOLIO_N).slice(-2);
+  var cur = $('#frCur'), cur2 = $('#frCur2'), tot = $('#frTot'), tot2 = $('#frTot2');
+  if(cur) cur.textContent = n;
+  if(cur2) cur2.textContent = n;
+  if(tot) tot.textContent = t;
+  if(tot2) tot2.textContent = t;
+  var prev = $('#frPrev'), next = $('#frNext');
+  if(prev) prev.disabled = (folioIdx === 0);
+  if(next) next.disabled = (folioIdx === FOLIO_N-1);
+  $$('#frThumbs .ft').forEach(function(b, k){
+    b.classList.toggle('on', k === folioIdx);
+  });
+}
+
+/* 缩略图：按钮在初始化时就建好（保证光标层能绑定），
+   图片留到目录首次展开时才加载，避免一进页面就多 22 个请求 */
+function folioBuildThumbs(){
+  var box = $('#frThumbs'); if(!box || box.childNodes.length) return;
+  for(var i=0;i<FOLIO_N;i++){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ft' + (i === folioIdx ? ' on' : '');
+    b.setAttribute('data-fp', String(i));
+    b.setAttribute('aria-label', '跳到第 ' + (i+1) + ' 页');
+    var im = document.createElement('img');
+    im.setAttribute('data-src', folioThumb(i));
+    im.alt = '';
+    var s = document.createElement('span');
+    s.textContent = ('0'+(i+1)).slice(-2);
+    b.appendChild(im); b.appendChild(s);
+    box.appendChild(b);
+  }
+  box.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('.ft') : null;
+    if(!t) return;
+    var k = parseInt(t.getAttribute('data-fp'), 10);
+    if(!isNaN(k)) folioGo(k);
+  });
+}
+
+/* 目录展开时才填充缩略图 src */
+function folioFillThumbs(){
+  $$('#frThumbs img[data-src]').forEach(function(im){
+    if(!im.getAttribute('src')) im.src = im.getAttribute('data-src');
+  });
+}
+
+function bindReader(){
+  var stage = $('#frStage'); if(!stage) return;
+
+  folioBuildThumbs();
+
+  /* 首页：直接显示，不做过渡 */
+  folioLoaded[1] = true;
+  folioIdx = 0;
+  var first = $('#frA img');
+  if(first){
+    first.src = folioSrc(0);
+    first.alt = '作品集第 1 页';
+  }
+  folioSync();
+
+  $('#frPrev').addEventListener('click', function(){ folioGo(folioIdx-1); });
+  $('#frNext').addEventListener('click', function(){ folioGo(folioIdx+1); });
+
+  /* 拦截层：阻止整图拖拽与右键另存 */
+  var guard = $('#frGuard');
+  if(guard){
+    guard.addEventListener('dragstart', function(e){ e.preventDefault(); });
+    guard.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    /* 触屏滑动翻页 */
+    var sx = 0, sy = 0;
+    guard.addEventListener('touchstart', function(e){
+      if(e.touches && e.touches[0]){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+    }, {passive:true});
+    guard.addEventListener('touchend', function(e){
+      var t = e.changedTouches && e.changedTouches[0]; if(!t) return;
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)*1.4) folioGo(folioIdx + (dx < 0 ? 1 : -1));
+    }, {passive:true});
+  }
+
+  /* 目录开关 */
+  var tb = $('#frThumb'), tbox = $('#frThumbs');
+  if(tb && tbox){
+    tb.addEventListener('click', function(){
+      var open = tbox.classList.toggle('hide') === false;
+      tb.classList.toggle('on', open);
+      if(open) folioFillThumbs();
+    });
+  }
+
+  /* 全屏 */
+  var fb = $('#frFull');
+  if(fb){
+    fb.addEventListener('click', function(){
+      try{
+        if(document.fullscreenElement || document.webkitFullscreenElement){
+          (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        } else if(stage.requestFullscreen){
+          stage.requestFullscreen();
+        } else if(stage.webkitRequestFullscreen){
+          stage.webkitRequestFullscreen();
+        }
+      }catch(err){}
+    });
+  }
+
+  /* 方向键：仅在阅读器处于视口内、且灯箱未打开时生效，
+     避免在其他板块误触翻页 */
+  document.addEventListener('keydown', function(e){
+    if(!folioVisible) return;
+    var lb = $('#lb'); if(lb && lb.classList.contains('on')) return;
+    if(e.key === 'ArrowRight'){ e.preventDefault(); folioGo(folioIdx+1); }
+    else if(e.key === 'ArrowLeft'){ e.preventDefault(); folioGo(folioIdx-1); }
+  });
+
+  /* 进入视口后加载首页并预取邻页 */
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        folioVisible = en.isIntersecting;
+        if(en.isIntersecting && en.intersectionRatio > 0.25){
+          folioPreload(folioIdx);
+        }
+      });
+    }, {threshold:[0, 0.25, 0.6]});
+    io.observe(stage);
+  } else {
+    folioVisible = true;
+    folioPreload(0);
+  }
+}
+
+/* ============================================================
+   取景器光标
+   ============================================================ */
+function bindCursor(){
+  var vf = $('#vf');
+  if(!vf || isTouch || reduce) return;
+  var x = window.innerWidth/2, y = window.innerHeight/2, tx = x, ty = y;
+  document.addEventListener('mousemove', function(e){
+    tx = e.clientX; ty = e.clientY;
+    vf.classList.add('on');
+  }, {passive:true});
+  document.addEventListener('mouseleave', function(){ vf.classList.remove('on'); });
+  document.addEventListener('mousedown', function(){ vf.classList.add('hot'); });
+  document.addEventListener('mouseup', function(){ vf.classList.remove('hot'); });
+  $$('a, button, .shot, .slot, .fbtn, .gbtn, .tgl').forEach(function(el){
+    el.addEventListener('mouseenter', function(){ vf.classList.add('hot'); });
+    el.addEventListener('mouseleave', function(){ vf.classList.remove('hot'); });
+  });
+  (function anim(){
+    x += (tx-x)*0.22; y += (ty-y)*0.22;
+    vf.style.transform = 'translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0)';
+    requestAnimationFrame(anim);
+  })();
+  document.body.style.cursor = 'none';
+  $$('.shot, .slot').forEach(function(e){ e.style.cursor = 'none'; });
+}
+
+/* ============================================================
+   尘埃 / 光斑 canvas
+   ============================================================ */
+function bindDust(){
+  var cv = $('#dust');
+  if(!cv || reduce) return;
+  var ctx = cv.getContext('2d');
+  if(!ctx) return;
+  var W = 0, H = 0, dpr = 1, parts = [], bokeh = [];
+
+  function resize(){
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    cv.style.width = W+'px'; cv.style.height = H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    var n = Math.min(78, Math.round(W*H/26000));
+    parts = [];
+    for(var i=0;i<n;i++) parts.push({
+      x:Math.random()*W, y:Math.random()*H,
+      r:Math.random()*1.5+.35,
+      vx:(Math.random()-.5)*.13, vy:-(Math.random()*.2+.04),
+      a:Math.random()*.42+.1, ph:Math.random()*6.28
+    });
+    bokeh = [];
+    var bn = Math.min(9, Math.round(W/230));
+    for(var j=0;j<bn;j++) bokeh.push({
+      x:Math.random()*W, y:Math.random()*H,
+      r:Math.random()*46+22, vx:(Math.random()-.5)*.09, vy:(Math.random()-.5)*.07,
+      a:Math.random()*.05+.018, warm:Math.random()>.42
+    });
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  var vis = true;
+  document.addEventListener('visibilitychange', function(){ vis = !document.hidden; });
+
+  (function loop(){
+    if(vis){
+      ctx.clearRect(0,0,W,H);
+      /* 光斑 */
+      bokeh.forEach(function(b){
+        b.x += b.vx; b.y += b.vy;
+        if(b.x<-b.r) b.x = W+b.r; if(b.x>W+b.r) b.x = -b.r;
+        if(b.y<-b.r) b.y = H+b.r; if(b.y>H+b.r) b.y = -b.r;
+        var g = ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);
+        var c = b.warm ? '255,182,72' : '87,224,232';
+        g.addColorStop(0,'rgba('+c+','+(b.a*1.5)+')');
+        g.addColorStop(.55,'rgba('+c+','+(b.a*.5)+')');
+        g.addColorStop(1,'rgba('+c+',0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.2832); ctx.fill();
+      });
+      /* 尘埃 */
+      parts.forEach(function(p){
+        p.x += p.vx; p.y += p.vy; p.ph += .02;
+        if(p.y < -6){ p.y = H+6; p.x = Math.random()*W; }
+        if(p.x < -6) p.x = W+6; if(p.x > W+6) p.x = -6;
+        var a = p.a * (.55 + .45*Math.sin(p.ph));
+        ctx.fillStyle = 'rgba(255,217,138,'+a.toFixed(3)+')';
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.2832); ctx.fill();
+      });
+    }
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* ============================================================
+   跑马灯（无缝：副本数 × 片段宽 = 位移周期整数倍）
+   ============================================================ */
+function bindMarquee(){
+  var track = $('#mqTrack');
+  if(!track || reduce) return;
+  var seg = track.innerHTML;
+  track.innerHTML = seg + seg + seg + seg + seg + seg; /* 6 份，覆盖超宽屏 */
+}
+
+/* ============================================================
+   打字机
+   ============================================================ */
+function bindType(){
+  var el = $('#type');
+  if(!el) return;
+  var TXT = '// 其他作品 · 暗房显影 · 接触印相 · 程序化线框 · 杂项档案';
+  if(reduce){ el.textContent = TXT; return; }
+  var i = 0;
+  (function tick(){
+    if(i > TXT.length) return;
+    el.textContent = TXT.slice(0, i);
+    i++;
+    setTimeout(tick, i < 8 ? 88 : 46);
+  })();
+}
+
+/* ============================================================
+   数字滚动
+   ============================================================ */
+function bindCount(){
+  var els = $$('[data-to]');
+  if(!els.length) return;
+  function run(el){
+    var to = parseInt(el.getAttribute('data-to'),10) || 0;
+    if(reduce || to === 0){ el.textContent = to; return; }
+    var t0 = performance.now(), dur = 1100;
+    (function step(t){
+      var k = Math.min(1,(t-t0)/dur);
+      var e = 1 - Math.pow(1-k, 3);
+      el.textContent = Math.round(to*e);
+      if(k<1) requestAnimationFrame(step);
+    })(t0);
+  }
+  if(!('IntersectionObserver' in window)){ els.forEach(run); return; }
+  var io = new IntersectionObserver(function(en){
+    en.forEach(function(x){ if(x.isIntersecting){ run(x.target); io.unobserve(x.target); } });
+  },{threshold:.5});
+  els.forEach(function(e){ io.observe(e); });
+}
+
+/* ============================================================
+   磁吸按钮 + 3D 倾斜
+   ============================================================ */
+function bindMagnetic(){
+  if(isTouch || reduce) return;
+  $$('.magnetic').forEach(function(el){
+    el.addEventListener('mousemove', function(e){
+      var r = el.getBoundingClientRect();
+      var dx = (e.clientX - r.left - r.width/2) * .26;
+      var dy = (e.clientY - r.top - r.height/2) * .34;
+      el.style.transform = 'translate('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px)';
+    });
+    el.addEventListener('mouseleave', function(){ el.style.transform = ''; });
+  });
+}
+function bindTilt(){
+  var fr = $('#renderFrame');
+  if(!fr || isTouch || reduce) return;
+  fr.addEventListener('mousemove', function(e){
+    var r = fr.getBoundingClientRect();
+    var px = (e.clientX - r.left)/r.width - .5;
+    var py = (e.clientY - r.top)/r.height - .5;
+    fr.style.transform = 'perspective(1300px) rotateY('+(px*4.2).toFixed(2)+'deg) rotateX('+(-py*3.4).toFixed(2)+'deg) translateZ(0)';
+  });
+  fr.addEventListener('mouseleave', function(){ fr.style.transform = ''; });
+}
+
+/* ============================================================
+   手写 Canvas 2D 三维线框引擎
+   ------------------------------------------------------------
+   顶点生成 -> 旋转(Y偏航/X俯仰) -> 透视投影 -> 深度排序 -> 雾化描边
+   ============================================================ */
+var GEO_LIB = {
+  cube: function(){
+    var v = [], e = [];
+    for(var x=-1;x<=1;x+=2) for(var y=-1;y<=1;y+=2) for(var z=-1;z<=1;z+=2) v.push([x*.92,y*.92,z*.92]);
+    e = [[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]];
+    /* 面心辅助点：让立方体有线框密度感 */
+    return {name:'CUBE', cn:'立方体', v:v, e:e, pts:false};
+  },
+  icosa: function(){
+    var t = (1+Math.sqrt(5))/2;
+    var raw = [
+      [-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],
+      [0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],
+      [t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]
+    ];
+    var v = raw.map(function(p){
+      var l = Math.sqrt(p[0]*p[0]+p[1]*p[1]+p[2]*p[2]);
+      return [p[0]/l*1.22, p[1]/l*1.22, p[2]/l*1.22];
+    });
+    var f = [
+      [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
+      [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+      [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
+      [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]
+    ];
+    var seen = {}, e = [];
+    f.forEach(function(tri){
+      for(var i=0;i<3;i++){
+        var a = tri[i], b = tri[(i+1)%3];
+        var k = Math.min(a,b)+'-'+Math.max(a,b);
+        if(!seen[k]){ seen[k] = 1; e.push([a,b]); }
+      }
+    });
+    return {name:'ICOSAHEDRON', cn:'二十面体', v:v, e:e, f:f, pts:false};
+  },
+  torus: function(){
+    var R = 1.0, r = .40, U = 26, Wd = 13;
+    var v = [], e = [];
+    for(var i=0;i<U;i++) for(var j=0;j<Wd;j++){
+      var a = i/U*6.2832, b = j/Wd*6.2832;
+      v.push([(R + r*Math.cos(b))*Math.cos(a), (R + r*Math.cos(b))*Math.sin(a)*.94, r*Math.sin(b)]);
+    }
+    for(var i2=0;i2<U;i2++) for(var j2=0;j2<Wd;j2++){
+      var cur = i2*Wd + j2;
+      var nx = ((i2+1)%U)*Wd + j2;
+      var ny = i2*Wd + ((j2+1)%Wd);
+      e.push([cur,nx]); e.push([cur,ny]);
+    }
+    return {name:'TORUS', cn:'环面', v:v, e:e, pts:false};
+  },
+  cloud: function(){
+    var n = 520, v = [];
+    var ga = Math.PI*(3-Math.sqrt(5));
+    for(var i=0;i<n;i++){
+      var y = 1 - (i/(n-1))*2;
+      var rad = Math.sqrt(Math.max(0, 1-y*y));
+      var th = ga*i;
+      v.push([Math.cos(th)*rad*1.18, y*1.18, Math.sin(th)*rad*1.18]);
+    }
+    /* 点云内部连线：近邻抽样，营造球体结构感 */
+    var e = [];
+    for(var k=0;k<n;k+=1){
+      var k2 = (k*7+13) % n;
+      if(k % 3 === 0) e.push([k,k2]);
+    }
+    return {name:'POINT CLOUD', cn:'点云球', v:v, e:e, pts:true};
+  }
+};
+
+var gl3d = {
+  cv:null, ctx:null, geo:null, key:'icosa',
+  yaw:.62, pitch:.34, vy:.0034, vp:.0016,
+  zoom:1, spin:true, showVert:true, glow:true,
+  W:0, H:0, dpr:1, visible:true, active:true,
+  drag:false, lx:0, ly:0
+};
+
+function glResize(){
+  var g = gl3d;
+  if(!g.cv) return;
+  var r = g.cv.getBoundingClientRect();
+  g.dpr = Math.min(2, window.devicePixelRatio || 1);
+  g.W = Math.max(1, r.width); g.H = Math.max(1, r.height);
+  g.cv.width = Math.round(g.W*g.dpr);
+  g.cv.height = Math.round(g.H*g.dpr);
+  g.ctx.setTransform(g.dpr,0,0,g.dpr,0,0);
+}
+
+function glSet(key){
+  var g = gl3d;
+  if(!GEO_LIB[key]) return;
+  g.key = key;
+  g.geo = GEO_LIB[key]();
+  var hG = $('#hGeo'), hV = $('#hVert'), hE = $('#hEdge'), sG = $('#sGeo'), sVE = $('#sVE');
+  if(hG) hG.textContent = g.geo.name;
+  if(hV) hV.textContent = g.geo.v.length;
+  if(hE) hE.textContent = g.geo.e.length;
+  if(sG) sG.textContent = g.geo.cn + ' / ' + g.geo.name;
+  if(sVE) sVE.textContent = g.geo.v.length + ' 顶点 · ' + g.geo.e.length + ' 边';
+  $$('.gbtn').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-g')===key); });
+}
+
+/* 旋转：Y 轴偏航 -> X 轴俯仰 */
+function glRot(p, cy, sy, cp, sp){
+  var x = p[0]*cy + p[2]*sy;
+  var z1 = -p[0]*sy + p[2]*cy;
+  var y = p[1]*cp - z1*sp;
+  var z = p[1]*sp + z1*cp;
+  return [x, y, z];
+}
+
+function glFrame(){
+  var g = gl3d;
+  if(!g.ctx || !g.geo) return;
+  var ctx = g.ctx, W = g.W, H = g.H;
+  ctx.clearRect(0,0,W,H);
+
+  if(g.spin && !g.drag){ g.yaw += g.vy; g.pitch += g.vp; }
+  if(g.pitch > 1.35) g.pitch = 1.35;
+  if(g.pitch < -1.35) g.pitch = -1.35;
+
+  var cy = Math.cos(g.yaw), sy = Math.sin(g.yaw);
+  var cp = Math.cos(g.pitch), sp = Math.sin(g.pitch);
+  var CAM = 4.0 / g.zoom, FOV = 2.6;
+  var S = Math.min(W,H) * .40;
+
+  /* 投影全部顶点 */
+  var P = new Array(g.geo.v.length);
+  for(var i=0;i<g.geo.v.length;i++){
+    var r = glRot(g.geo.v[i], cy, sy, cp, sp);
+    var z = r[2] + CAM;
+    if(z < .25) z = .25;
+    var s = FOV / z;
+    P[i] = [W/2 + r[0]*s*S, H/2 - r[1]*s*S, z, s];
+  }
+
+  var zMin = CAM - 1.5, zMax = CAM + 1.5, zSpan = Math.max(.001, zMax - zMin);
+  function fog(z){
+    var k = 1 - (z - zMin)/zSpan;
+    return Math.max(.10, Math.min(1, k));
+  }
+
+  ctx.globalCompositeOperation = g.glow ? 'lighter' : 'source-over';
+  ctx.lineCap = 'round';
+
+  /* 边：按平均深度排序（画家算法） */
+  var edges = g.geo.e;
+  if(edges.length){
+    var order = [];
+    for(var e2=0;e2<edges.length;e2++){
+      var a = P[edges[e2][0]], b = P[edges[e2][1]];
+      order.push([e2, (a[2]+b[2])*.5]);
+    }
+    order.sort(function(x,y){ return y[1]-x[1]; });
+
+    for(var oi=0;oi<order.length;oi++){
+      var ed = edges[order[oi][0]];
+      var pa = P[ed[0]], pb = P[ed[1]];
+      var f = (fog(pa[2]) + fog(pb[2])) * .5;
+      var alpha = (.10 + f*.62);
+      var lw = (.42 + f*1.25);
+      ctx.strokeStyle = 'rgba(87,224,232,' + alpha.toFixed(3) + ')';
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(pa[0], pa[1]);
+      ctx.lineTo(pb[0], pb[1]);
+      ctx.stroke();
+    }
+  }
+
+  /* 顶点 */
+  if(g.showVert){
+    for(var v2=0;v2<P.length;v2++){
+      var p2 = P[v2], f2 = fog(p2[2]);
+      var rad = g.geo.pts ? (.5 + f2*1.5) : (1.0 + f2*2.1);
+      var al = (.18 + f2*.72);
+      if(g.geo.pts){
+        ctx.fillStyle = 'rgba(255,217,138,' + al.toFixed(3) + ')';
+      } else {
+        ctx.fillStyle = 'rgba(255,182,72,' + al.toFixed(3) + ')';
+      }
+      ctx.beginPath();
+      ctx.arc(p2[0], p2[1], rad, 0, 6.2832);
+      ctx.fill();
+    }
+  }
+
+  ctx.globalCompositeOperation = 'source-over';
+
+  /* HUD */
+  var hY = $('#hYaw'), hP = $('#hPitch'), hZ = $('#hZoom');
+  if(hY) hY.textContent = ((g.yaw*180/Math.PI) % 360).toFixed(1);
+  if(hP) hP.textContent = (g.pitch*180/Math.PI).toFixed(1);
+  if(hZ) hZ.textContent = g.zoom.toFixed(2);
+}
+
+function glLoop(){
+  var g = gl3d;
+  if(g.active && g.visible) glFrame();
+  requestAnimationFrame(glLoop);
+}
+
+function bindGL(){
+  var g = gl3d;
+  g.cv = $('#gl');
+  if(!g.cv) return;
+  g.ctx = g.cv.getContext('2d');
+  if(!g.ctx) return;
+
+  glResize();
+  window.addEventListener('resize', glResize);
+  glSet('icosa');
+
+  /* 几何体切换按钮 */
+  var box = $('#geoBtns');
+  if(box){
+    var defs = [['cube','立方体'],['icosa','二十面体'],['torus','环面'],['cloud','点云球']];
+    box.innerHTML = defs.map(function(d){
+      return '<button class="gbtn'+(d[0]==='icosa'?' on':'')+'" data-g="'+d[0]+'">'+d[1]+'</button>';
+    }).join('');
+    box.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('.gbtn') : null;
+      if(!b) return;
+      glSet(b.getAttribute('data-g'));
+    });
+  }
+
+  /* 开关 */
+  function tgl(id, prop, after){
+    var el = $('#'+id);
+    if(!el) return;
+    el.addEventListener('click', function(){
+      g[prop] = !g[prop];
+      el.classList.toggle('on', g[prop]);
+      if(after) after();
+    });
+  }
+  tgl('tglSpin','spin');
+  tgl('tglVert','showVert');
+  tgl('tglGlow','glow');
+
+  /* 缩放 */
+  function setZoom(z){
+    g.zoom = Math.max(.45, Math.min(2.6, z));
+    var el = $('#zVal');
+    if(el) el.textContent = g.zoom.toFixed(2) + '×';
+  }
+  var zi = $('#zIn'), zo = $('#zOut');
+  if(zi) zi.addEventListener('click', function(){ setZoom(g.zoom + .15); });
+  if(zo) zo.addEventListener('click', function(){ setZoom(g.zoom - .15); });
+  setZoom(1);
+
+  /* 拖拽旋转 + 惯性 */
+  var cv = g.cv;
+  function down(x,y){ g.drag = true; g.lx = x; g.ly = y; g.vy = 0; g.vp = 0; }
+  function move(x,y){
+    if(!g.drag) return;
+    var dx = x - g.lx, dy = y - g.ly;
+    g.lx = x; g.ly = y;
+    g.yaw += dx * .0075;
+    g.pitch += dy * .0062;
+    g.vy = dx * .00042;
+    g.vp = dy * .00034;
+  }
+  function up(){
+    if(!g.drag) return;
+    g.drag = false;
+    /* 恢复自转（保留惯性方向） */
+    if(g.spin){
+      var mag = Math.sqrt(g.vy*g.vy + g.vp*g.vp);
+      if(mag < .0012){ g.vy = .0034; g.vp = .0016; }
+    }
+  }
+  cv.addEventListener('pointerdown', function(e){ down(e.clientX, e.clientY); cv.setPointerCapture && cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', function(e){ move(e.clientX, e.clientY); });
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', up);
+
+  /* 触摸双指缩放 */
+  var pinchD = 0;
+  cv.addEventListener('touchstart', function(e){
+    if(e.touches.length === 2){
+      pinchD = Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+    }
+  }, {passive:true});
+  cv.addEventListener('touchmove', function(e){
+    if(e.touches.length === 2 && pinchD){
+      var d = Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+      setZoom(g.zoom * (d/pinchD));
+      pinchD = d;
+    }
+  }, {passive:true});
+
+  /* 可见性 / 舞台进出视口 -> 暂停渲染省电 */
+  document.addEventListener('visibilitychange', function(){ g.visible = !document.hidden; });
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(en){
+      en.forEach(function(x){ g.active = x.isIntersecting; });
+    }, {threshold:.02});
+    io.observe($('#stage') || cv);
+  }
+
+  glLoop();
+}
+
+/* ============================================================
+   启动：逐块隔离，任何一块出错都不影响其余特效
+   ============================================================ */
+function safe(fn, label){
+  try { fn(); }
+  catch(err){
+    if(window.console && console.warn) console.warn('[fx:' + label + ']', err && err.message ? err.message : err);
+  }
+}
+
+function startAll(){
+  safe(buildGallery,   'gallery');
+  safe(buildAllFilters,'filters');
+  safe(bindVideoCards, 'videocards');
+  safe(bindLightbox,   'lightbox');
+  safe(bindProgress,   'progress');
+  safe(bindDust,       'dust');
+  safe(bindMarquee,    'marquee');
+  safe(bindType,       'typewriter');
+  safe(bindCount,      'countup');
+  safe(bindTilt,       'tilt');
+  safe(bindGL,         'webgl3d');   /* 必须早于 cursor / magnetic：它们要绑定此处动态生成的按钮 */
+  safe(bindReader,     'reader');    /* 同上：缩略图按钮在此生成，须早于 cursor */
+  safe(bindMagnetic,   'magnetic');
+  safe(bindCursor,     'cursor');
+  safe(bindReveal,     'reveal');    /* 放最后：确保动态节点一并被观察 */
+}
+
+/* 看门狗：无论脚本是否异常，4.6s 后强制撤掉开机层，避免页面永久黑屏 */
+var bootDone = false;
+function revealPage(){
+  if(bootDone) return;
+  bootDone = true;
+  var b = $('#boot');
+  if(b) b.classList.add('gone');   /* 直接淡出显影层（gone 自带 1.15s 过渡） */
+  $$('.reveal, .reveal-l').forEach(function(e){ e.classList.add('in'); });
+}
+
+/* startAll 只允许执行一次：开机自检正常结束 或 看门狗兜底，二者先到者生效。
+   注意：此处不调用 revealPage —— 正常路径必须由 IntersectionObserver 控制
+   「滚动进入才显影」；revealPage 仅用于脚本异常时的兜底强制显示。 */
+var started = false;
+function boot(){
+  if(started) return;
+  started = true;
+  startAll();
+}
+
+setTimeout(function(){
+  /* 兜底：仅在开机脚本异常（显影层未正常淡出）时强制进页面。
+     正常路径下 boot 已在 4200ms 自行淡出，此处不得干预——
+     revealPage 会给所有 .reveal 强加 .in，会废掉「滚动进入才显影」的动效。 */
+  if(!started) boot();
+  var b = $('#boot');
+  if(b && !b.classList.contains('gone')) revealPage();
+}, 7200);
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', function(){
+    safe(function(){ runBoot(boot); }, 'boot');
+  });
+} else {
+  safe(function(){ runBoot(boot); }, 'boot');
+}
+
+})();
+</script>
+</body>
+</html>

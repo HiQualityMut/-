@@ -404,6 +404,113 @@
             width: 100%;
         }
 
+        /* 导航出口：返回站点首页 + 下一展示板块 */
+        .nav-exit {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .nav-exit a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-exit a:hover {
+            border-color: var(--acid);
+            color: var(--acid);
+            box-shadow: 0 0 18px var(--acid-dim);
+        }
+
+        /* 页脚上方：下一展示板块 CTA（沿用详情页 acid 描边按钮语言）*/
+        .next-board {
+            text-align: center;
+            padding: 120px 48px;
+            border-top: 1px solid var(--border);
+        }
+
+        .next-board-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        .next-board-title {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(32px, 5vw, 56px);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-primary);
+            line-height: 1.2;
+            margin-bottom: 14px;
+        }
+
+        .next-board-title .acid { color: var(--acid); }
+
+        .next-board-sub {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+        }
+
+        .next-board-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 48px;
+            background: transparent;
+            border: 2px solid var(--acid);
+            color: var(--acid);
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .next-board-cta::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(200,232,230,0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .next-board-cta:hover::before { left: 100%; }
+
+        .next-board-cta:hover {
+            background: var(--acid);
+            color: var(--bg);
+            box-shadow: 0 0 40px var(--acid-glow);
+        }
+
+        @media (max-width: 768px) {
+            .nav-exit { gap: 8px; }
+            .nav-exit a { font-size: 10px; padding: 6px 10px; letter-spacing: 1px; }
+            .next-board { padding: 80px 24px; }
+            .next-board-cta { padding: 16px 32px; font-size: 11px; }
+        }
+
         /* ===== HERO ===== */
         .hero {
             position: relative;
@@ -1756,6 +1863,10 @@
             <li><a href="#project02">项目02</a></li>
             <li><a href="#project03">项目03</a></li>
         </ul>
+        <div class="nav-exit">
+            <a href="index.html">← 返回首页</a>
+            <a href="style-lora-showcase.html">下一板块 →</a>
+        </div>
     </nav>
 
     <!-- Hero Section -->
@@ -1844,13 +1955,23 @@
     </section>
 
     <!-- Project 04 - Full Bleed with top-left content -->
+    <!-- 下一展示板块 -->
+    <section class="next-board">
+        <div class="next-board-label">Next Gallery · 下一展示板块</div>
+        <h2 class="next-board-title">风格化 <span class="acid">LoRA</span></h2>
+        <p class="next-board-sub">动漫 → 真人 · 跨画风定向蒸馏 · 同构图前后对照</p>
+        <a href="style-lora-showcase.html" class="next-board-cta">进入风格化 LoRA →</a>
+    </section>
+
     <!-- Footer -->
 <footer class="footer">
         <div class="footer-text">© 2026 VOID//FRAME. All rights reserved.</div>
         <div class="footer-links">
+            <a href="index.html">返回首页</a>
             <a href="#project01">项目01</a>
             <a href="#project02">项目02</a>
             <a href="#project03">项目03</a>
+            <a href="style-lora-showcase.html">下一板块</a>
         </div>
     </footer>
 

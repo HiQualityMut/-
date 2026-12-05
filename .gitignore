@@ -97,3 +97,13 @@ images/清华/20251107 锦什坊街叁拾伍号项目中证金融办公区装修
 images/清华长庚/图片3.jpg
 images/清华长庚/图片8.jpg
 images/清华长庚/图片14.jpg
+
+# ---------- 13. 原文件不对外提供：板块一已改为分页预览 ----------
+# 2026-12-05 photo-stage-showcase.html 板块一由「PDF 在线阅览」改为
+#   images/folio/ 下 22 页 JPEG 分页阅读器（主图 p01~p22 + 缩略图 t01~t22）。
+#   用户明确要求访客不得取得该文件，故排除 PDF 本体；
+#   本地文件完整保留，仅不进版本库、不发布到线上。
+#   （该 PDF 此前从未被 git 追踪，此规则用于防止后续误提交）
+portfolio-overseas.pdf
+# 渲染脚本产生的中间清单，不属于站点内容
+images/folio/_manifest.json
