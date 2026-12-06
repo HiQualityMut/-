@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>页面未找到 — 张珺涵作品集</title>
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="./fonts/main/fonts.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="./fonts/main/fonts.css"></noscript>
+    <style>
+        :root{
+            --bg:#0b0b0d; --ink:#f2f0ec; --dim:#8f8b84; --line:rgba(242,240,236,.14);
+            --accent:#c9a227;
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        html,body{height:100%}
+        body{
+            background:var(--bg); color:var(--ink);
+            font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif;
+            -webkit-font-smoothing:antialiased;
+            display:flex; align-items:center; justify-content:center;
+            min-height:100vh; padding:24px; overflow:hidden; position:relative;
+        }
+        /* 背景网格：与站点其余页面一致的冷峻秩序感 */
+        body::before{
+            content:''; position:absolute; inset:0;
+            background-image:
+                linear-gradient(var(--line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--line) 1px, transparent 1px);
+            background-size:64px 64px;
+            mask-image:radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 78%);
+            -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 78%);
+            pointer-events:none;
+        }
+        .wrap{position:relative; width:100%; max-width:640px; text-align:center}
+        .code{
+            font-size:clamp(72px,20vw,168px); line-height:.9; font-weight:800;
+            letter-spacing:-.04em; color:var(--ink);
+            display:flex; align-items:center; justify-content:center; gap:.02em;
+        }
+        .code span:nth-child(2){
+            color:transparent; -webkit-text-stroke:1.5px var(--accent);
+            animation:flick 3.6s ease-in-out infinite;
+        }
+        @keyframes flick{
+            0%,72%,100%{opacity:1} 76%{opacity:.25} 80%{opacity:1} 88%{opacity:.4} 92%{opacity:1}
+        }
+        .rule{height:1px;background:var(--line);margin:34px auto 26px;max-width:340px}
+        h1{font-size:clamp(18px,3.2vw,25px);font-weight:600;letter-spacing:.01em;margin-bottom:12px}
+        p{color:var(--dim);font-size:14.5px;line-height:1.85;max-width:430px;margin:0 auto 34px}
+        .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+        a.btn{
+            display:inline-flex;align-items:center;gap:9px;
+            padding:13px 26px;border-radius:2px;text-decoration:none;
+            font-size:13.5px;font-weight:600;letter-spacing:.06em;
+            transition:transform .28s cubic-bezier(.2,.8,.2,1),background .28s,color .28s,border-color .28s;
+        }
+        a.btn.pri{background:var(--ink);color:#0b0b0d;border:1px solid var(--ink)}
+        a.btn.pri:hover{background:var(--accent);border-color:var(--accent);transform:translateY(-2px)}
+        a.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+        a.btn.sec:hover{border-color:var(--ink);transform:translateY(-2px)}
+        .path{
+            margin-top:30px;font-size:12px;color:var(--dim);
+            font-family:'Space Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+            word-break:break-all;opacity:.72;
+        }
+        .fade{opacity:0;transform:translateY(14px);animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards}
+        .d1{animation-delay:.05s}.d2{animation-delay:.18s}.d3{animation-delay:.3s}.d4{animation-delay:.42s}
+        @keyframes rise{to{opacity:1;transform:none}}
+        @media (prefers-reduced-motion:reduce){
+            .fade{animation:none;opacity:1;transform:none}
+            .code span:nth-child(2){animation:none}
+        }
+    </style>
+</head>
+<body>
+    <main class="wrap">
+        <div class="code fade d1"><span>4</span><span>0</span><span>4</span></div>
+        <div class="rule fade d2"></div>
+        <h1 class="fade d2">这一页不在作品集里</h1>
+        <p class="fade d3">链接可能已经失效，或地址输入有误。<br>你可以回到首页，或去看看具体的作品。</p>
+        <div class="acts fade d4">
+            <a class="btn pri" href="./index.html">返回首页</a>
+            <a class="btn sec" href="./interior-design.html">室内设计</a>
+            <a class="btn sec" href="./sketch-portfolio.html">原画作品</a>
+        </div>
+        <div class="path fade d4" id="reqPath"></div>
+    </main>
+    <script>
+        (function(){
+            try{
+                var el=document.getElementById('reqPath');
+                if(el){ el.textContent=decodeURIComponent(location.pathname); }
+            }catch(e){}
+        })();
+    </script>
+</body>
+</html>
